@@ -11,6 +11,7 @@ DATA.blocks = [
 DATA.modules = [
   { id: 'percent', blockId: 'base', title: 'Проценты', desc: 'От «что такое процент» до сложного процента.' },
   { id: 'money', blockId: 'money', title: 'Деньги', desc: 'Инфляция, вклады, кредиты, налоги и личный бюджет.' },
+  { id: 'protect', blockId: 'money', title: 'Защита денег', desc: 'Мошенники и пирамиды, подушка безопасности, выход из долгов.' },
   { id: 'excel', blockId: 'money', title: 'Excel', desc: 'Таблицы и формулы для личных и рабочих финансов.' },
   { id: 'thinking', blockId: 'thinking', title: 'Финансовое мышление', desc: 'Отчёты, маржа, вероятность, риск, дисконтирование и ловушки решений.' }
 ];
@@ -30,6 +31,10 @@ DATA.topics = [
   { id: 'money-compare',   kind: 'money', title: 'Вклад или кредит',              blockId: 'money', lessonId: 'money-5' },
   { id: 'money-tax',       kind: 'money', title: 'Налоги',                        blockId: 'money', lessonId: 'money-6' },
   { id: 'money-budget',    kind: 'money', title: 'Личный и корпоративный бюджет', blockId: 'money', lessonId: 'money-7' },
+
+  { id: 'protect-scams',   kind: 'money', title: 'Мошенники и пирамиды',   blockId: 'money', lessonId: 'protect-1' },
+  { id: 'protect-cushion', kind: 'money', title: 'Подушка безопасности',   blockId: 'money', lessonId: 'protect-2' },
+  { id: 'protect-debt',    kind: 'money', title: 'Как выбраться из долгов', blockId: 'money', lessonId: 'protect-3' },
 
   { id: 'excel-basics',    kind: 'money', tool: 'excel', title: 'Excel: формулы и ссылки',      blockId: 'money', lessonId: 'excel-1' },
   { id: 'excel-functions', kind: 'money', tool: 'excel', title: 'Excel: функции и условия',     blockId: 'money', lessonId: 'excel-2' },
