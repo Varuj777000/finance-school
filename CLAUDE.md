@@ -15,12 +15,12 @@ index.html  lesson.html  practice.html  progress.html  excel.html  budget.html  
 css/style.css
 tests/                    # тесты на Node, сайт их не подключает (см. раздел «Тесты»)
 data/
-  generators.js / generators-concepts.js / generators-protect.js  # шаблоны «новых вариантов» (см. раздел внизу)
+  generators.js / generators-concepts.js / generators-protect.js / generators-invest.js  # шаблоны «новых вариантов» (см. раздел внизу)
   map.js                  # DATA.topicLinks — связи между темами для карты знаний (см. раздел внизу)
   achievements.js         # DATA.achievements / achievementGroups — достижения (см. раздел внизу)
   dsl.js                  # DATA.mk.group(...) — помощник для компактной записи задач
   blocks.js               # DATA.blocks, DATA.modules, DATA.topics
-  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, money.js, protect.js, excel.js, thinking.js)
+  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, money.js, protect.js, excel.js, thinking.js, invest.js)
   exercises/<модуль>.js   # DATA.exercises.push(...)
   exercises/logic.js      # DATA.logic.push(...)  — раздел «Логика»
 js/
@@ -77,7 +77,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`.
+- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`.
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
@@ -103,13 +103,17 @@ js/
 ## Этапы
 1. (сделано) Каркас + модуль «Проценты», раздел «Логика», прогресс, валидатор.
 2. (сделано) Модуль «Деньги» + калькуляторы + 30 задач логики.
-3+. Следующие модули блоков «Финансовое мышление» и «Специализация» — в том же стиле.
+3+. Следующие модули блоков «Финансовое мышление» и «Специализация» — в том же стиле. В «Специализации» уже есть модуль `invest`.
 
 
 ## Модуль «Защита денег» (`protect`, блок `money`)
 - 3 урока `protect-1…3` по 10 заданий: мошенники и пирамиды (`protect-scams`), подушка безопасности (`protect-cushion`), выход из долгов (`protect-debt`; задание `pr3-10` — кейс). Данные: `data/lessons/protect.js`, `data/exercises/protect.js`, варианты: `data/generators-protect.js` (19 шаблонов).
 - Модуль стоит между «Деньгами» и Excel и открывается вместе с блоком, поэтому уроки не должны требовать знаний из `money-*`: всё нужное объясняется в них самих. Блок `thinking` теперь требует и эти 3 урока.
 - Ориентиры (подушка 3–6 месяцев, нагрузка 30–40% дохода) — **учебные, без привязки к стране**, так и подаются в уроках. Законы, названия банков и реальные сервисы не упоминаем.
+
+## Модуль «Основы инвестиций» (`invest`, блок `spec`)
+- 4 урока `invest-1…4` по 10 заданий: акции и облигации (`invest-assets`), фонды и комиссии (`invest-fees`), диверсификация (`invest-diversify`), доходность облигации и реклама (`invest-yield`; `inv4-10` — кейс). Данные: `data/lessons/invest.js`, `data/exercises/invest.js`, варианты: `data/generators-invest.js` (19 шаблонов).
+- Модуль объясняет устройство и расчёт. **Никаких рекомендаций, что покупать, и никаких реальных компаний, фондов и брокеров**; числа учебные, налог условный.
 
 ## Excel-тренажёр (модуль `excel`, блок `money`)
 Модуль `excel` лежит в блоке «Деньги» (блок открывает его; внутри модуля уровни идут по порядку). 4 урока-уровня `excel-1…4`, темы `excel-basics`, `excel-functions`, `excel-finance`, `excel-analysis` (у тем `tool: 'excel'`), 24 задания `x1-01…x4-06`.
