@@ -19,6 +19,7 @@
       budget: emptyBudget(), // «Мой бюджет»: {income:[{id,name,amount}], expenses:[{id,name,cat,amount}], goal:{name,target,saved,monthly,rate,inflation}}
       achievements: {},// id достижения -> 'YYYY-MM-DD' (когда получено; остаётся навсегда)
       counts: { unaided: 0, variants: 0, run: 0, runBest: 0 }, // новые верные без подсказок, из них «новые варианты», серия подряд, лучшая серия
+      exams: {},       // экзамены: id блока -> {best, last, attempts, passed}
       plan: {},        // 'YYYY-MM-DD' -> {шаг: {ref}}: что из «Плана на сегодня» выполнено (review, notebook, lesson, train, puzzle)
       cleared: 0,      // сколько задач ушло из тетради (решены верно Rules.notebook.clearStreak раз подряд)
       settings: { trainingMinutes: Rules.training.defaultMinutes, solveFirst: Rules.solveFirst.defaultOn, weekGoalDays: Rules.goals.defaultDays }
@@ -72,6 +73,12 @@
       if (isObj(raw[k])) s[k] = raw[k];
     });
     if (typeof raw.cleared === 'number' && raw.cleared >= 0) s.cleared = raw.cleared;
+    if (isObj(raw.exams)) Object.keys(raw.exams).forEach(function (id) {
+      var e = raw.exams[id];
+      if (isObj(e) && typeof e.best === 'number' && e.best >= 0 && e.best <= 100 && typeof e.passed === 'boolean') {
+        s.exams[id] = { best: e.best, last: typeof e.last === 'number' ? e.last : e.best, attempts: typeof e.attempts === 'number' && e.attempts >= 0 ? Math.floor(e.attempts) : 1, passed: e.passed };
+      }
+    });
     // достижения: только {id: 'YYYY-MM-DD'}; счётчики — неотрицательные числа
     s.budget = sanitizeBudget(raw.budget);
     s.achievements = {};
@@ -385,6 +392,22 @@
     l.best = Math.max(l.best, percent);
     if (passed && !l.done) { l.done = true; l.completedAt = Store.now().getTime(); }
     if (passed) markPlan(s, Store.dateKey(), 'lesson', id);
+    save();
+    fireChange();
+  };
+
+  // Экзамен по блоку: лучший результат и «сдан» остаются навсегда
+  Store.exam = function (id) {
+    var e = ensure().exams[id];
+    return isObj(e) ? { best: e.best, last: e.last, attempts: e.attempts, passed: e.passed } : { best: 0, last: 0, attempts: 0, passed: false };
+  };
+
+  Store.recordExam = function (id, percent) {
+    var s = ensure(), e = s.exams[id] || (s.exams[id] = { best: 0, last: 0, attempts: 0, passed: false });
+    e.attempts++;
+    e.last = percent;
+    e.best = Math.max(e.best, percent);
+    if (percent >= Rules.exam.passPercent) e.passed = true;
     save();
     fireChange();
   };

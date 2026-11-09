@@ -111,6 +111,11 @@ App.init('index', function (root) {
     } else if (!stats.total) {
       card.appendChild(el('p', { class: 'lock-note', text: 'Уроки этого блока появятся на следующих этапах.' }));
     } else {
+      if (Adaptive.examOpen(b.id)) {
+        var exam = Store.exam(b.id);
+        card.appendChild(el('div', { class: 'cta left' }, [el('a', { class: 'btn btn-soft btn-sm', href: 'practice.html?mode=exam&block=' + b.id,
+          text: exam.passed ? '🎓 Экзамен сдан: ' + exam.best + '%' : (exam.attempts ? '🎓 Пересдать экзамен · лучший ' + exam.best + '%' : '🎓 Сдать экзамен по блоку') })]));
+      }
       DATA.modules.filter(function (m) { return m.blockId === b.id; }).forEach(function (m) {
         card.appendChild(el('h4', { class: 'module-title', text: m.title }));
         var list = el('ol', { class: 'lesson-list' });

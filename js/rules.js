@@ -165,6 +165,14 @@ window.Rules = {
   },
 
   // Логика
+  // Экзамен по блоку (practice.html?mode=exam)
+  exam: {
+    tasks: 16,          // задач в экзамене
+    maxPerTopic: 3,     // не больше стольких задач на одну тему
+    passPercent: 80,    // % верных, чтобы экзамен считался сданным
+    openPercent: 100    // % пройденных уроков блока, после которого экзамен открывается
+  },
+
   logic: {
     hintSteps: 2,
     trainerTopics: ['logic-sequences', 'logic-deduction', 'logic-liars', 'logic-weights', 'logic-probability', 'logic-lateral', 'logic-spatial'],

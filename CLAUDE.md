@@ -15,12 +15,12 @@ index.html  lesson.html  practice.html  progress.html  excel.html  budget.html  
 css/style.css
 tests/                    # тесты на Node, сайт их не подключает (см. раздел «Тесты»)
 data/
-  generators.js / generators-concepts.js / generators-protect.js / generators-invest.js / generators-logic.js / generators-excel.js  # шаблоны «новых вариантов» (см. раздел внизу)
+  generators.js / generators-concepts.js / generators-protect.js / generators-invest.js / generators-logic.js / generators-excel.js / generators-extra.js  # шаблоны «новых вариантов» (см. раздел внизу)
   map.js                  # DATA.topicLinks — связи между темами для карты знаний (см. раздел внизу)
   achievements.js         # DATA.achievements / achievementGroups — достижения (см. раздел внизу)
   dsl.js                  # DATA.mk.group(...) — помощник для компактной записи задач
   blocks.js               # DATA.blocks, DATA.modules, DATA.topics
-  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, money.js, protect.js, excel.js, thinking.js, invest.js)
+  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, money.js, protect.js, excel.js, thinking.js, invest.js, business.js)
   exercises/<модуль>.js   # DATA.exercises.push(...)
   exercises/logic.js      # DATA.logic.push(...)  — раздел «Логика»
 js/
@@ -56,7 +56,7 @@ js/
 - `steps` — разбор по шагам (показывается после ответа), `mistake.text` — «частая ошибка» (подсвечивается, если ученик выбрал именно её).
 
 ## Состояние (Store)
-`lessons`, `topics`, `exercises`, `days`, `logic`, `puzzle`, `notebook`, `plan`, `achievements`, `counts`, `budget`, `cleared`, `settings`. Только `Store.recordAnswer`, `Store.completeLesson`, `Store.setSetting`, `Store.setLogicDaily`, `Store.setPuzzleOffset`, `Store.notebookResult`/`notebookDismiss`, `Store.importJSON`/`exportJSON`/`reset` меняют данные. При несовместимом изменении схемы (поле меняет смысл или формат) повышай `version` и дописывай миграцию в `sanitize`. Новые необязательные поля `version` не меняют: `sanitize` подставляет для старых сохранений пустые значения.
+`lessons`, `topics`, `exercises`, `days`, `logic`, `puzzle`, `notebook`, `plan`, `achievements`, `counts`, `budget`, `exams`, `cleared`, `settings`. Только `Store.recordAnswer`, `Store.completeLesson`, `Store.setSetting`, `Store.setLogicDaily`, `Store.setPuzzleOffset`, `Store.notebookResult`/`notebookDismiss`, `Store.importJSON`/`exportJSON`/`reset` меняют данные. При несовместимом изменении схемы (поле меняет смысл или формат) повышай `version` и дописывай миграцию в `sanitize`. Новые необязательные поля `version` не меняют: `sanitize` подставляет для старых сохранений пустые значения.
 
 ## Адаптивность
 Статус темы: `new / weak / normal / mastered` (`Adaptive.topicStatus`, пороги — `Rules.status`). Ошибка → `priority += Rules.priority.onWrong` («Не знаю» — `onDontKnow`), верный ответ уменьшает. Вес темы = `statusBase[status] + priority * perPriority`; вес задачи умножается на `exerciseFactors`. `Adaptive.buildSession` набирает задачи на 30/45/60 минут (стоимость по сложности — `Rules.training.minutesPerDifficulty`) только из тем с пройденным уроком или уже начатых.
@@ -77,7 +77,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`.
+- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`.
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
@@ -114,6 +114,14 @@ js/
 ## Модуль «Основы инвестиций» (`invest`, блок `spec`)
 - 4 урока `invest-1…4` по 10 заданий: акции и облигации (`invest-assets`), фонды и комиссии (`invest-fees`), диверсификация (`invest-diversify`), доходность облигации и реклама (`invest-yield`; `inv4-10` — кейс). Данные: `data/lessons/invest.js`, `data/exercises/invest.js`, варианты: `data/generators-invest.js` (19 шаблонов).
 - Модуль объясняет устройство и расчёт. **Никаких рекомендаций, что покупать, и никаких реальных компаний, фондов и брокеров**; числа учебные, налог условный.
+
+## Модуль «Бизнес в цифрах» (`business`, блок `spec`)
+- 2 урока `business-1…2` по 10 заданий: показатели компании (`business-ratios`) и юнит-экономика (`business-unit`), в каждом кейс. Данные: `data/lessons/business.js`, `data/exercises/business.js`. Компании и числа учебные.
+- `data/generators-extra.js`: варианты этого модуля и дополнения к готовым темам: новые ловушки (`think-biases`), правило 114 (`money-rule72`), правило 4% (`invest-fees`). В этих уроках уже по 10 заданий, поэтому новый материал закрепляется вариантами. Правило 4% подаётся как учебный ориентир без гарантий.
+
+## Экзамен по блоку (`practice.html?mode=exam[&block=ID]`, `Rules.exam`)
+- Открывается, когда пройдены все уроки блока (`Adaptive.examOpen`, порог `Rules.exam.openPercent`). `Adaptive.buildExam(blockId, rng)` берёт темы блока по кругу (`maxPerTopic` на тему, всего `tasks`, один шаблон — один раз), по возможности новые варианты, иначе обычные задачи; кейсы и таблицы не входят, Excel-темы тоже. Порядок перемешан, подсказок нет.
+- Ответы пишутся через обычный `Store.recordAnswer`, ошибки идут в тетрадь. `Store.recordExam(id, pct)` хранит `exams[id] = {best, last, attempts, passed}` (`passed` и `best` не ухудшаются), `sanitize` отбрасывает мусор. **Экзамен ничего не блокирует.** Метрика достижений `exams`. Вход: вкладка «Экзамен» и кнопка в карточке блока на главной.
 
 ## Excel-тренажёр (модуль `excel`, блок `money`)
 Модуль `excel` лежит в блоке «Деньги» (блок открывает его; внутри модуля уровни идут по порядку). 4 урока-уровня `excel-1…4`, темы `excel-basics`, `excel-functions`, `excel-finance`, `excel-analysis` (у тем `tool: 'excel'`), 24 задания `x1-01…x4-06`.

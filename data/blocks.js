@@ -14,7 +14,8 @@ DATA.modules = [
   { id: 'protect', blockId: 'money', title: 'Защита денег', desc: 'Мошенники и пирамиды, подушка безопасности, выход из долгов.' },
   { id: 'excel', blockId: 'money', title: 'Excel', desc: 'Таблицы и формулы для личных и рабочих финансов.' },
   { id: 'thinking', blockId: 'thinking', title: 'Финансовое мышление', desc: 'Отчёты, маржа, вероятность, риск, дисконтирование и ловушки решений.' },
-  { id: 'invest', blockId: 'spec', title: 'Основы инвестиций', desc: 'Акции и облигации, фонды и комиссии, диверсификация, доходность.' }
+  { id: 'invest', blockId: 'spec', title: 'Основы инвестиций', desc: 'Акции и облигации, фонды и комиссии, диверсификация, доходность.' },
+  { id: 'business', blockId: 'spec', title: 'Бизнес в цифрах', desc: 'Показатели компании и юнит-экономика.' }
 ];
 
 DATA.topics = [
@@ -53,6 +54,9 @@ DATA.topics = [
   { id: 'invest-fees',      kind: 'money', title: 'Фонды и комиссии',       blockId: 'spec', lessonId: 'invest-2' },
   { id: 'invest-diversify', kind: 'money', title: 'Диверсификация',         blockId: 'spec', lessonId: 'invest-3' },
   { id: 'invest-yield',     kind: 'money', title: 'Доходность и реклама',   blockId: 'spec', lessonId: 'invest-4' },
+
+  { id: 'business-ratios', kind: 'money', title: 'Показатели компании', blockId: 'spec', lessonId: 'business-1' },
+  { id: 'business-unit',   kind: 'money', title: 'Юнит-экономика',      blockId: 'spec', lessonId: 'business-2' },
 
   { id: 'logic-series',    kind: 'logic', title: 'Числовые ряды' },
   { id: 'logic-syllogism', kind: 'logic', title: 'Силлогизмы' },

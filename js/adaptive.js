@@ -256,7 +256,8 @@
       return Store.reviewTopics().filter(function (id) { var r = Store.review(id); return r && r.step >= strong; }).length;
     },
     logicSolved: function () { return A.logicProgress().solved; },
-    goalWeeks: function () { return A.goalWeeksMet(); }
+    goalWeeks: function () { return A.goalWeeksMet(); },
+    exams: function () { return DATA.blocks.filter(function (b) { return Store.exam(b.id).passed; }).length; }
   };
 
   // Все достижения с текущим значением, прогрессом и датой получения
@@ -608,6 +609,36 @@
       }
     }
     return { tasks: tasks, minutes: Math.round(used) };
+  };
+
+  // ---------- экзамен по блоку ----------
+  A.examTopics = function (blockId) {
+    return DATA.topics.filter(function (t) { return t.blockId === blockId && t.lessonId && t.tool !== 'excel'; });
+  };
+
+  A.examOpen = function (blockId) {
+    var s = A.blockStats(blockId);
+    return s.total > 0 && s.pct >= Rules.exam.openPercent && A.examTopics(blockId).length > 0;
+  };
+
+  // Смешанные задачи по темам блока: темы идут по кругу, по возможности новые варианты. Кейсы и таблицы не входят
+  A.buildExam = function (blockId, rng) {
+    rng = rng || Math.random;
+    var E = Rules.exam, topics = shuffled(A.examTopics(blockId), rng), out = [], used = {};
+    var fresh = function (g) { return used['gen-' + g.id]; };
+    function next(t) {
+      var g = A.generate(t.id, rng, fresh);
+      if (g) { used[g.id] = true; return g; }
+      var pool = (DATA.exercises || []).filter(function (e) { return e.topic === t.id && !used[e.id] && ['choice', 'number', 'text'].indexOf(e.type) >= 0; });
+      if (!pool.length) return null;
+      var ex = pool[Math.floor(rng() * pool.length)];
+      used[ex.id] = true;
+      return ex;
+    }
+    for (var round = 0; round < E.maxPerTopic; round++) {
+      topics.forEach(function (t) { if (out.length < E.tasks) { var x = next(t); if (x) out.push(x); } });
+    }
+    return shuffled(out, rng);
   };
 
   // ---------- логика дня ----------

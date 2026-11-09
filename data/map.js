@@ -28,5 +28,7 @@ DATA.topicLinks = [
   ['money-inflation', 'invest-assets'],   // реальная доходность с учётом инфляции
   ['money-rule72', 'invest-fees'],        // комиссия работает как сложный процент наоборот
   ['think-risk', 'invest-diversify'],     // распределение риска
+  ['think-reports', 'business-ratios'],   // показатели считаются по отчётам компании
+  ['think-margin', 'business-unit'],      // маржа и точка безубыточности на одного клиента
   ['think-discount', 'invest-yield']      // доходность — ставка, приводящая будущие выплаты к цене
 ];

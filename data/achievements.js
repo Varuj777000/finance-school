@@ -39,6 +39,8 @@ DATA.achievements = [
   { id: 'block-1',   group: 'study', icon: '🏁', title: 'Первый блок пройден', desc: 'Пройди все уроки первого блока.',            metric: 'blocks', target: 1 },
   { id: 'block-2',   group: 'study', icon: '🏁', title: 'Два блока пройдено',  desc: 'Пройди все уроки двух блоков.',              metric: 'blocks', target: 2 },
   { id: 'block-3',   group: 'study', icon: '🏁', title: 'Три блока пройдено',  desc: 'Пройди все уроки трёх блоков.',              metric: 'blocks', target: 3 },
+  { id: 'exam-1',    group: 'study', icon: '🎓', title: 'Первый экзамен сдан', desc: 'Сдай экзамен по любому блоку.',              metric: 'exams', target: 1 },
+  { id: 'exam-all',  group: 'study', icon: '🎓', title: 'Все экзамены сданы',  desc: 'Сдай экзамены по всем четырём блокам.',      metric: 'exams', target: 4 },
   { id: 'mastered-1',  group: 'study', icon: '⭐', title: 'Первая освоенная тема', desc: 'Доведи одну тему до статуса «Освоена».', metric: 'mastered', target: 1 },
   { id: 'mastered-5',  group: 'study', icon: '⭐', title: 'Пять тем освоено',  desc: 'Доведи пять тем до статуса «Освоена».',      metric: 'mastered', target: 5 },
   { id: 'mastered-10', group: 'study', icon: '⭐', title: 'Десять тем освоено', desc: 'Доведи десять тем до статуса «Освоена».',   metric: 'mastered', target: 10 },
