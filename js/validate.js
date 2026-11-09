@@ -258,16 +258,17 @@
     Object.keys(D.generators || {}).forEach(function (tid) {
       var t = (D.topics || []).filter(function (x) { return x.id === tid; })[0];
       if (!t) { problems.push('Генератор: тема «' + tid + '» не существует.'); return; }
-      if (t.kind === 'logic') problems.push('Генератор: тема «' + tid + '» из раздела «Логика» — генераторы только для обычных тем.');
       D.generators[tid].forEach(function (g) {
         if (!g.id || seen[g.id]) { problems.push('Генератор темы «' + tid + '»: шаблон без id или id «' + g.id + '» повторяется.'); return; }
         seen[g.id] = true;
         var seed = 1;
         var rng = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
         var before = problems.length;
-        for (var k = 0; k < Rules.variants.validateSamples && problems.length === before; k++) {
+        for (var k = 0; k < (t.tool === 'excel' ? Rules.variants.validateSheetSamples : Rules.variants.validateSamples) && problems.length === before; k++) {
           try {
-            checkExercise(Adaptive.makeFromTemplate(tid, g, rng), 'exercise', problems);
+            var gx = Adaptive.makeFromTemplate(tid, g, rng);
+            checkExercise(gx, t.kind === 'logic' ? 'logic' : 'exercise', problems);
+            if (t.kind === 'logic' && gx.hints && (gx.hints[0] === gx.hints[1] || !gx.hints[0] || !gx.hints[1])) problems.push('Генератор «' + g.id + '»: подсказки должны быть непустыми и разными.');
           } catch (e) { problems.push('Генератор «' + g.id + '»: ошибка при сборке варианта — ' + e.message); }
         }
       });

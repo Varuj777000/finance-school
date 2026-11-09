@@ -1,7 +1,7 @@
 /* Excel-тренажёр: сетка с движком формул (Sheet), задания с автопроверкой по результату. */
 App.init('excel', function (root) {
   var el = App.el, S = Sheet;
-  var lessonParam = App.param('lesson'), taskParam = App.param('task'), topicParam = App.param('topic');
+  var lessonParam = App.param('lesson'), taskParam = App.param('task'), topicParam = App.param('topic'), variantParam = App.param('variant');
   var stage = el('div', { class: 'excel-stage' });
   root.appendChild(el('h1', { class: 'page-title', text: 'Excel-тренажёр' }));
   root.appendChild(stage);
@@ -287,7 +287,8 @@ App.init('excel', function (root) {
     var card = el('div', { class: 'ex fade-in' }, [
       el('div', { class: 'ex-meta' }, [
         el('span', { class: 'chip chip-topic', text: topic ? topic.title : task.topic }),
-        el('span', { class: 'diff', title: 'Уровень ' + task.difficulty + ' из ' + Rules.sheet.levels, text: 'Уровень ' + task.difficulty })
+        el('span', { class: 'diff', title: 'Уровень ' + task.difficulty + ' из ' + Rules.sheet.levels, text: 'Уровень ' + task.difficulty }),
+        task.generated ? el('span', { class: 'chip chip-variant', title: 'Задание собрано заново: новые числа, тот же приём', text: '🔄 Новый вариант' }) : null
       ]),
       el('p', { class: 'ex-q', text: task.question }),
       el('p', { class: 'muted small', text: 'Ячейки-цели обведены пунктиром. Тёмные ячейки — исходные данные. Ответ должен быть формулой (начинается с «=»), которая берёт данные из таблицы.' }),
@@ -378,12 +379,12 @@ App.init('excel', function (root) {
     }
     if (pool.length) {
       var best = pool.slice().sort(function (a, b) { return Adaptive.exerciseWeight(b) - Adaptive.exerciseWeight(a); })[0];
-      var st = Adaptive.topicStatus(best.topic);
+      var st = Adaptive.topicStatus(best.topic), bestVariant = Adaptive.isKnown(best) && Adaptive.hasGenerators(best.topic);
       stage.appendChild(el('section', { class: 'card fade-in recommend' }, [
         el('h3', { text: 'Рекомендуем сейчас' }),
-        el('p', { text: short(best.question) }),
+        el('p', { text: bestVariant ? 'Задания этой темы уже решены. Закрепи приём на новых числах.' : short(best.question) }),
         el('p', {}, [el('span', { class: 'chip chip-topic', text: Adaptive.topic(best.topic).title }), ' ', el('span', { class: 'chip chip-' + st, text: App.statusLabel[st] })]),
-        el('a', { class: 'btn btn-accent', href: 'excel.html?task=' + best.id, text: 'Решать' })
+        el('a', { class: 'btn btn-accent', href: bestVariant ? 'excel.html?variant=' + best.topic : 'excel.html?task=' + best.id, text: bestVariant ? 'Решать новый вариант' : 'Решать' })
       ]));
     }
 
@@ -401,7 +402,8 @@ App.init('excel', function (root) {
       } else {
         card.appendChild(el('div', { class: 'cta left' }, [
           el('a', { class: 'btn btn-ghost btn-sm', href: 'lesson.html?id=' + l.id, text: 'Теория' }),
-          el('a', { class: 'btn btn-accent btn-sm', href: 'excel.html?lesson=' + l.id, text: 'Пройти уровень (' + tasks.length + ')' })
+          el('a', { class: 'btn btn-accent btn-sm', href: 'excel.html?lesson=' + l.id, text: 'Пройти уровень (' + tasks.length + ')' }),
+          Adaptive.hasGenerators(l.topic) ? el('a', { class: 'btn btn-soft btn-sm', href: 'excel.html?variant=' + l.topic, text: '🔄 Новый вариант' }) : null
         ]));
         card.appendChild(el('ol', { class: 'task-list' }, tasks.map(function (t) {
           var ex = Store.exercise(t.id);
@@ -413,8 +415,21 @@ App.init('excel', function (root) {
     });
   }
 
+  // Новый вариант темы; кнопка «Ещё вариант» собирает следующий
+  function runVariant(topicId) {
+    var topic = Adaptive.topic(topicId);
+    if (!topic || topic.tool !== 'excel' || !Adaptive.hasGenerators(topicId)) return notice('Вариант не найден', 'Проверь ссылку или вернись к списку.');
+    if (!Adaptive.lessonUnlocked(topic.lessonId)) return notice('Задание пока закрыто', 'Сначала пройди предыдущие уровни.');
+    stage.innerHTML = '';
+    stage.appendChild(crumbs(topic.title));
+    var box = el('div', { class: 'ex-box' });
+    stage.appendChild(box);
+    mountTask(box, Adaptive.generate(topicId), { nextLabel: 'Ещё вариант →', onNext: function () { runVariant(topicId); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+  }
+
   function runSingle(id) {
-    var task = Adaptive.exercise(id);
+    var found = id.indexOf('gen-') === 0 ? Adaptive.findTemplate(id.slice(4)) : null; // запись из тетради ошибок — новый вариант того же шаблона
+    var task = found ? Adaptive.makeFromTemplate(found.topicId, found.tpl) : Adaptive.exercise(id);
     if (!task || task.type !== 'sheet') return notice('Задание не найдено', 'Проверь ссылку или вернись к списку.');
     if (!Adaptive.lessonUnlocked(task.lessonId)) return notice('Задание пока закрыто', 'Сначала пройди предыдущие уровни.');
     stage.innerHTML = '';
@@ -476,5 +491,5 @@ App.init('excel', function (root) {
     show();
   }
 
-  if (lessonParam) runLesson(lessonParam); else if (taskParam) runSingle(taskParam); else showList();
+  if (lessonParam) runLesson(lessonParam); else if (taskParam) runSingle(taskParam); else if (variantParam) runVariant(variantParam); else showList();
 });

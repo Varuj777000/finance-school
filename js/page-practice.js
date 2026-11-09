@@ -130,7 +130,7 @@ App.init('practice', function (root) {
       return;
     }
 
-    var solvable = entries.filter(function (n) { var t = Adaptive.exercise(n.id); return n.id.indexOf('gen-') === 0 ? !!Adaptive.findTemplate(n.id.slice(4)) : (t && t.type !== 'sheet'); }).length;
+    var solvable = entries.filter(function (n) { return !Adaptive.isSheetEntry(n.id) && (n.id.indexOf('gen-') === 0 ? !!Adaptive.findTemplate(n.id.slice(4)) : !!Adaptive.exercise(n.id)); }).length;
     card.appendChild(el('p', { class: 'nb-stats' }, [el('b', { text: String(entries.length) }), ' в тетради · исправлено: ', el('b', { text: String(cleared) })]));
     if (solvable) {
       card.appendChild(el('button', { class: 'btn btn-accent btn-lg', type: 'button', text: 'Прорешать ошибки (' + Math.min(solvable, C.sessionSize) + ')', onclick: function () { runNotebook(null); } }));
@@ -145,7 +145,7 @@ App.init('practice', function (root) {
         order.length > 1 ? el('button', { class: 'btn btn-soft btn-sm', type: 'button', text: 'Только эту тему', onclick: function () { runNotebook(tid); } }) : null
       ]);
       byTopic[tid].forEach(function (n) {
-        var isSheet = n.id.indexOf('gen-') !== 0 && (Adaptive.exercise(n.id) || {}).type === 'sheet';
+        var isSheet = Adaptive.isSheetEntry(n.id);
         var mine = n.dk ? 'ответ: «Не знаю»' : (n.mine ? 'твой ответ: ' + n.mine : null);
         list.appendChild(el('li', { class: 'nb-item' }, [
           el('p', { class: 'nb-q', text: n.q || n.id }),

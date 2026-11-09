@@ -15,7 +15,7 @@ index.html  lesson.html  practice.html  progress.html  excel.html  budget.html  
 css/style.css
 tests/                    # тесты на Node, сайт их не подключает (см. раздел «Тесты»)
 data/
-  generators.js / generators-concepts.js / generators-protect.js / generators-invest.js  # шаблоны «новых вариантов» (см. раздел внизу)
+  generators.js / generators-concepts.js / generators-protect.js / generators-invest.js / generators-logic.js / generators-excel.js  # шаблоны «новых вариантов» (см. раздел внизу)
   map.js                  # DATA.topicLinks — связи между темами для карты знаний (см. раздел внизу)
   achievements.js         # DATA.achievements / achievementGroups — достижения (см. раздел внизу)
   dsl.js                  # DATA.mk.group(...) — помощник для компактной записи задач
@@ -77,7 +77,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`.
+- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`.
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
@@ -159,7 +159,8 @@ js/
 - `validate.js` (`checkGenerators`) прогоняет каждый шаблон `Rules.variants.validateSamples` раз и проверяет варианты обычной проверкой задачи.
 - Файлы: `data/generators.js` (расчётные темы: все `pct-*`, `money-inflation / rule72 / effrate / loans / budget`, `think-margin / ev / discount`; там же помощники `DATA.genHelpers`) и `data/generators-concepts.js` (понятийные темы: `money-compare`, `money-tax`, `think-reports`, `think-risk`, `think-biases`; подключается **после** `generators.js` и берёт его помощники). Оба — во всех пяти HTML.
 - В понятийных темах `choice`-шаблоны собирают вопрос из списков ситуаций (ловушки, отчёты, законно/незаконно); помощник `opts(R, верный, остальные, индексОшибки)` перемешивает варианты и возвращает индексы. Налоговые шаблоны — только с пометкой «условная ставка», как в уроке.
-- Без вариантов остаются только Excel-задания и логика.
+- **Логика** (`data/generators-logic.js`, 26 шаблонов, все 11 тем): шаблон дополнительно возвращает `h: [две разные подсказки]`. Дедукции и рыцари/лжецы проверяют единственность решения перебором прямо в шаблоне. `Adaptive.buildSeries` заменяет решённые верно задачи вариантами (не больше `Rules.logic.seriesMaxPerTemplate` на шаблон) и добирает ими серию; повторение и тетрадь берут варианты как у обычных тем. «Задача дня» и «Логика дня» остаются на обычных задачах.
+- **Excel** (`data/generators-excel.js`, 13 шаблонов): `make` возвращает `{type:'sheet', q, cells, fmt, expect, sol, vary, tol?, steps, m:[ячейка, значение, текст]}`; `expect` считается прямой формулой на JS. Страницы: `excel.html?variant=<тема>` (кнопка «🔄 Новый вариант» у уровня, «Ещё вариант» после решения) и `?task=gen-<шаблон>` (из тетради ошибок). «Рекомендуем сейчас» предлагает вариант, если лучшая задача уже решена верно. В обычную тренировку таблицы по-прежнему не входят; `Adaptive.isSheetEntry(id)` отличает такие записи тетради. При загрузке страницы `validate.js` прогоняет лишь `Rules.variants.validateSheetSamples` вариантов шаблона-таблицы, глубокая проверка — в `tests/variants.test.js`.
 - Как добавить шаблон: дописать объект в массив темы с уникальным `id`, открыть страницу — красного баннера быть не должно.
 
 ## Тетрадь ошибок (`practice.html?mode=notebook`)

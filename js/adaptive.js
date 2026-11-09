@@ -166,7 +166,15 @@
     rng = rng || Math.random;
     var s = tpl.make(genHelper(rng)), t = A.topic(topicId) || {}, r6 = function (x) { return Math.round(x * 1e6) / 1e6; };
     var ex = { id: 'gen-' + tpl.id, topic: topicId, lessonId: t.lessonId, type: s.type, difficulty: tpl.d, question: s.q, steps: s.steps, generated: true };
-    if (s.type === 'choice') {
+    if (s.h) ex.hints = s.h;
+    if (s.type === 'sheet') {
+      ex.sheet = { cells: s.cells, fmt: s.fmt || {} };
+      ex.expect = s.expect;
+      ex.solutions = s.sol.map(function (x) { return { at: x[0], formula: x[1], to: x[2] }; });
+      ex.vary = s.vary || [];
+      if (s.tol != null) ex.tolerance = s.tol;
+      if (s.m) ex.mistake = { cell: s.m[0], value: s.m[1], text: s.m[2] };
+    } else if (s.type === 'choice') {
       var order = shuffled(s.o.map(function (_, i) { return i; }), rng);
       ex.options = order.map(function (i) { return s.o[i]; });
       ex.answer = order.indexOf(s.a);
@@ -510,6 +518,12 @@
   };
 
   // ---------- тетрадь ошибок ----------
+  // Запись тетради — задание-таблица? (такие решаются в excel.html)
+  A.isSheetEntry = function (id) {
+    if (id.indexOf('gen-') === 0) { var f = A.findTemplate(id.slice(4)); return !!f && (A.topic(f.topicId) || {}).tool === 'excel'; }
+    return (A.exercise(id) || {}).type === 'sheet';
+  };
+
   A.findTemplate = function (genId) {
     var tops = Object.keys(DATA.generators || {});
     for (var i = 0; i < tops.length; i++) {
@@ -642,12 +656,16 @@
   // n задач темы: выбор по тем же весам, что и везде (слабые/новые/ошибочные чаще), порядок — от простых к сложным
   A.buildSeries = function (topicId, n, rng) {
     rng = rng || Math.random;
-    var pool = (DATA.logic || []).filter(function (e) { return e.topic === topicId; }), out = [];
+    var V = Rules.variants, pool = (DATA.logic || []).filter(function (e) { return e.topic === topicId; }), out = [], perTpl = {};
+    var full = function (g) { return (perTpl['gen-' + g.id] || 0) >= Rules.logic.seriesMaxPerTemplate; };
+    var variant = function () { var g = V.enabled ? A.generate(topicId, rng, full) : null; if (g) perTpl[g.id] = (perTpl[g.id] || 0) + 1; return g; };
     while (pool.length && out.length < n) {
       var ex = pool[weightedIndex(pool.map(A.exerciseWeight), rng)];
       pool.splice(pool.indexOf(ex), 1);
+      if (A.isKnown(ex) && rng() < V.replaceKnown) ex = variant() || ex; // решённую верно заменяем новым вариантом
       out.push(ex);
     }
+    while (out.length < n) { var more = variant(); if (!more) break; out.push(more); } // обычные кончились
     return out.map(function (e, i) { return { e: e, i: i }; })
       .sort(function (a, b) { return a.e.difficulty - b.e.difficulty || a.i - b.i; })
       .map(function (x) { return x.e; });
