@@ -234,6 +234,15 @@ window.Rules = {
     csv: { separator: ';', bom: true } // под русскую локаль Excel
   },
 
+  // Оформление: анимации интерфейса
+  ui: {
+    countMs: 900,          // сколько «набегает» число в плитках и кольце
+    confettiPieces: 18,    // кусочков конфетти за верный ответ
+    confettiMs: 1100,      // через сколько конфетти убирается
+    confettiSpread: 150,   // разлёт конфетти, px
+    revealMargin: '0px 0px -8% 0px' // когда блок считается «въехавшим» в экран
+  },
+
   // Прогресс
   streak: { minAnswersPerDay: 1 },
   chartDays: 14,

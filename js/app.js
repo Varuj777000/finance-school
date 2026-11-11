@@ -86,24 +86,89 @@
       App.el('span', { style: 'width:' + pct + '%' }));
   };
 
+  // ---------- «живой» интерфейс: числа, появление при прокрутке, конфетти (числа — Rules.ui) ----------
+  function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  // Число в узле «набегает» от нуля (только для текста вида «12» или «85%»)
+  App.countUp = function (node) {
+    var m = /^(\d+)(%?)$/.exec(node.textContent);
+    if (!m || !+m[1] || calm() || !window.requestAnimationFrame) return;
+    var to = +m[1], t0 = null;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / Rules.ui.countMs);
+      node.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + m[2];
+      if (k < 1) requestAnimationFrame(step);
+    }
+    node.textContent = '0' + m[2];
+    requestAnimationFrame(step);
+  };
+
+  // Блоки ниже экрана плавно въезжают при прокрутке. Трогаем только то, что сейчас не видно
+  function reveal(root) {
+    if (calm() || !window.IntersectionObserver) return;
+    var io = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (!it.isIntersecting) return;
+        it.target.classList.add('in');
+        io.unobserve(it.target);
+      });
+    }, { rootMargin: Rules.ui.revealMargin });
+    var nodes = root.querySelectorAll('.card, .block-card, .tile, .ach, .map-col, .quick-card, .puzzle-day');
+    Array.prototype.forEach.call(nodes, function (n) {
+      if (n.parentNode.closest('.reveal') || n.getBoundingClientRect().top < window.innerHeight) return;
+      n.classList.add('reveal');
+      io.observe(n);
+    });
+  }
+
+  // Конфетти из верхней середины узла (верный ответ)
+  App.confetti = function (target) {
+    if (calm() || !target) return;
+    var U = Rules.ui, r = target.getBoundingClientRect();
+    var box = App.el('div', { class: 'confetti', 'aria-hidden': 'true',
+      style: 'left:' + Math.round(r.left + r.width / 2) + 'px;top:' + Math.round(Math.min(Math.max(r.top, 0), window.innerHeight - U.confettiSpread / 2)) + 'px' });
+    for (var i = 0; i < U.confettiPieces; i++) {
+      var a = Math.PI * (0.1 + 0.8 * Math.random()), d = U.confettiSpread * (0.4 + 0.6 * Math.random());
+      box.appendChild(App.el('i', { class: 'c' + (i % 5),
+        style: '--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(-Math.sin(a) * d) + 'px;--rot:' + Math.round(Math.random() * 720 - 360) + 'deg' }));
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, U.confettiMs);
+  };
+
   var NAV = [
-    { page: 'index', href: 'index.html', label: 'Маршрут' },
-    { page: 'practice', href: 'practice.html', label: 'Практика' },
-    { page: 'excel', href: 'excel.html', label: 'Excel' },
-    { page: 'budget', href: 'budget.html', label: 'Бюджет' },
-    { page: 'progress', href: 'progress.html', label: 'Прогресс' }
+    { page: 'index', href: 'index.html', label: 'Маршрут', icon: '🧭' },
+    { page: 'practice', href: 'practice.html', label: 'Практика', icon: '🎯' },
+    { page: 'excel', href: 'excel.html', label: 'Excel', icon: '📊' },
+    { page: 'budget', href: 'budget.html', label: 'Бюджет', icon: '💰' },
+    { page: 'progress', href: 'progress.html', label: 'Прогресс', icon: '📈' }
   ];
+
+  // Серия дней в шапке: обновляется после каждого ответа
+  var streakChip = null;
+  function updateStreak() {
+    if (!streakChip) return;
+    var n = Store.streak().current;
+    streakChip.className = 'streak-chip' + (n > 0 ? ' on' : '');
+    streakChip.setAttribute('title', 'Серия: ' + n + ' ' + App.dayWord(n) + ' подряд');
+    streakChip.lastChild.textContent = ' ' + n;
+  }
 
   function buildHeader(active) {
     var el = App.el;
     var nav = el('nav', { class: 'nav', 'aria-label': 'Разделы' }, NAV.map(function (n) {
-      return el('a', { href: n.href, class: n.page === active ? 'active' : null, 'aria-current': n.page === active ? 'page' : null, text: n.label });
+      return el('a', { href: n.href, class: n.page === active ? 'active' : null, 'aria-current': n.page === active ? 'page' : null }, [
+        el('span', { class: 'nav-ico', 'aria-hidden': 'true', text: n.icon }), el('span', { text: n.label })
+      ]);
     }));
     var brand = el('a', { class: 'brand', href: 'index.html' }, [
       el('span', { class: 'brand-mark', 'aria-hidden': 'true', text: '₽' }),
       el('span', { text: 'Финансовая школа' })
     ]);
-    return el('header', { class: 'site-header' }, el('div', { class: 'container header-row' }, [brand, nav]));
+    streakChip = el('a', { class: 'streak-chip', href: 'progress.html#goals' }, [el('span', { 'aria-hidden': 'true', text: '🔥' }), ' 0']);
+    updateStreak();
+    return el('header', { class: 'site-header' }, el('div', { class: 'container header-row' }, [brand, nav, streakChip]));
   }
 
   // page — ключ страницы для подсветки меню, render(root) — отрисовка содержимого
@@ -120,8 +185,10 @@
     }
     render(root, problems);
     // новые достижения: сразу после каждого ответа/урока и при открытии страницы (догоняем то, что получено вне страницы)
-    Store.onChange = function () { setTimeout(App.announce, 0); };
+    Store.onChange = function () { updateStreak(); setTimeout(App.announce, 0); };
     App.announce();
+    Array.prototype.forEach.call(root.querySelectorAll('.tile b, .hero-facts b, .ring span'), App.countUp);
+    reveal(root);
   };
 
   window.App = App;

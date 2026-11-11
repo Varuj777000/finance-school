@@ -15,7 +15,8 @@ DATA.modules = [
   { id: 'excel', blockId: 'money', title: 'Excel', desc: 'Таблицы и формулы для личных и рабочих финансов.' },
   { id: 'thinking', blockId: 'thinking', title: 'Финансовое мышление', desc: 'Отчёты, маржа, вероятность, риск, дисконтирование и ловушки решений.' },
   { id: 'invest', blockId: 'spec', title: 'Основы инвестиций', desc: 'Акции и облигации, фонды и комиссии, диверсификация, доходность.' },
-  { id: 'business', blockId: 'spec', title: 'Бизнес в цифрах', desc: 'Показатели компании и юнит-экономика.' }
+  { id: 'business', blockId: 'spec', title: 'Бизнес в цифрах', desc: 'Показатели компании, юнит-экономика и кассовые разрывы.' },
+  { id: 'life', blockId: 'spec', title: 'Валюта, страховка, длинные цели', desc: 'Курсы и валютный риск, страхование, накопления на десятилетия.' }
 ];
 
 DATA.topics = [
@@ -57,6 +58,10 @@ DATA.topics = [
 
   { id: 'business-ratios', kind: 'money', title: 'Показатели компании', blockId: 'spec', lessonId: 'business-1' },
   { id: 'business-unit',   kind: 'money', title: 'Юнит-экономика',      blockId: 'spec', lessonId: 'business-2' },
+  { id: 'business-cash',   kind: 'money', title: 'Кассовые разрывы',    blockId: 'spec', lessonId: 'business-3' },
+  { id: 'life-currency',   kind: 'money', title: 'Валюта и курсы',      blockId: 'spec', lessonId: 'life-1' },
+  { id: 'life-insurance',  kind: 'money', title: 'Страхование',         blockId: 'spec', lessonId: 'life-2' },
+  { id: 'life-longterm',   kind: 'money', title: 'Длинные цели',        blockId: 'spec', lessonId: 'life-3' },
 
   { id: 'logic-series',    kind: 'logic', title: 'Числовые ряды' },
   { id: 'logic-syllogism', kind: 'logic', title: 'Силлогизмы' },

@@ -5,21 +5,27 @@ App.init('index', function (root) {
   var streak = Store.streak();
   var weak = Adaptive.weakTopics();
 
-  var ring = el('div', { class: 'ring', style: '--p:' + overall }, el('span', { text: overall + '%' }));
-  var hero = el('section', { class: 'hero fade-in' }, [
+  var doneLessons = DATA.lessons.filter(function (l) { return Store.lesson(l.id).done; }).length;
+  var ring = el('div', { class: 'ring', style: '--p:' + overall, title: 'Пройдено всего' }, el('span', { text: overall + '%' }));
+  var hero = el('section', { class: 'hero' }, [
+    el('div', { class: 'hero-deco', 'aria-hidden': 'true' }, ['₽', '%', '∑', '↗'].map(function (c) { return el('span', { text: c }); })),
     el('div', { class: 'hero-text' }, [
-      el('h1', { text: 'Финансовая школа' }),
+      el('span', { class: 'hero-eyebrow', text: streak.current > 0
+        ? '🔥 ' + streak.current + ' ' + App.dayWord(streak.current) + ' подряд — так держать!'
+        : '👋 Начни серию сегодня' }),
+      el('h1', {}, ['Деньги любят ', el('em', { text: 'счёт' })]),
       el('p', { text: 'Маленькие шаги каждый день. Идём по маршруту от основ к специализации.' }),
       el('div', { class: 'hero-actions' }, [
-        el('a', { class: 'btn btn-accent', href: 'practice.html', text: 'Тренировка на сегодня' }),
-        el('a', { class: 'btn btn-light', href: 'practice.html?mode=logic', text: 'Логика дня' })
+        el('a', { class: 'btn btn-accent', href: 'practice.html', text: '🚀 Тренировка на сегодня' }),
+        el('a', { class: 'btn btn-light', href: 'practice.html?mode=logic', text: '🧩 Логика дня' })
       ])
     ]),
     el('div', { class: 'hero-stats' }, [
       ring,
       el('div', { class: 'hero-facts' }, [
-        el('div', {}, [el('b', { text: String(streak.current) }), ' ' + App.dayWord(streak.current) + ' подряд']),
-        el('div', {}, [el('b', { text: String(weak.length) }), weak.length === 1 ? ' слабая тема' : ' слабых тем'])
+        el('div', {}, [el('b', { text: String(streak.current) }), App.dayWord(streak.current) + ' подряд']),
+        el('div', {}, [el('b', { text: String(doneLessons) }), 'уроков из ' + DATA.lessons.length]),
+        el('div', {}, [el('b', { text: String(weak.length) }), weak.length === 1 ? 'слабая тема' : 'слабых тем'])
       ])
     ])
   ]);
@@ -53,12 +59,21 @@ App.init('index', function (root) {
     planBox.appendChild(current
       ? el('a', { class: 'btn btn-accent btn-lg', href: current.href, text: (plan.doneCount ? 'Продолжить: ' : 'Начать: ') + current.title })
       : el('p', { class: 'plan-finished', text: '🎉 План на сегодня выполнен. Хочется ещё — загляни в «Практику».' }));
-    planBox.appendChild(el('a', { class: 'plan-link', href: 'progress.html#week', text: '📈 Сводка недели →' }));
-    planBox.appendChild(el('a', { class: 'plan-link', href: 'progress.html#map', text: '🗺 Карта знаний →' }));
-    planBox.appendChild(el('a', { class: 'plan-link', href: 'bank.html', text: '🏦 Проверка банка →' }));
   }
   renderPlan();
   root.appendChild(planBox);
+
+  // быстрые ссылки
+  root.appendChild(el('nav', { class: 'quick', 'aria-label': 'Быстрые ссылки' }, [
+    ['progress.html#week', '📈', 'Сводка недели', 'что выросло и что просело'],
+    ['progress.html#map', '🗺', 'Карта знаний', 'как темы связаны между собой'],
+    ['bank.html', '🏦', 'Проверка банка', 'что не пишут в рекламе']
+  ].map(function (q) {
+    return el('a', { class: 'quick-card', href: q[0] }, [
+      el('span', { class: 'quick-ico', 'aria-hidden': 'true', text: q[1] }),
+      el('span', {}, [el('b', { text: q[2] }), el('small', { text: q[3] })])
+    ]);
+  })));
 
   // ---------- Задача дня: по дате, кнопка «Следующая», счётчик решённых ----------
   var dayKey = Store.dateKey();
@@ -68,12 +83,13 @@ App.init('index', function (root) {
     var pr = Adaptive.logicProgress();
     counter.textContent = 'Решено: ' + pr.solved + ' из ' + pr.total;
   }
-  function showPuzzle() {
+  function showPuzzle(first) {
     var ex = Adaptive.dailyPuzzle(dayKey, Store.puzzleOffset(dayKey));
     if (!ex) { puzzleBox.textContent = 'Задач на логику пока нет.'; return; }
     updateCounter();
     Exercises.render(puzzleBox, ex, {
       hints: true,
+      autofocus: !first, // при открытии главной не уводим страницу к задаче
       nextLabel: 'Следующая →',
       onResult: function () { updateCounter(); Store.planDone(dayKey, 'puzzle'); renderPlan(); },
       onNext: function () { Store.setPuzzleOffset(dayKey, Store.puzzleOffset(dayKey) + 1); showPuzzle(); }
@@ -84,10 +100,11 @@ App.init('index', function (root) {
     el('p', { class: 'muted', text: 'Одна головоломка на каждый день. Можно взять до двух подсказок. Хочется ещё — нажмите «Следующая».' }),
     puzzleBox
   ]));
-  showPuzzle();
+  showPuzzle(true);
 
   root.appendChild(el('h2', { class: 'section-title', text: 'Маршрут' }));
   var route = el('div', { class: 'route' });
+  var nextMarked = false; // первый открытый непройденный урок подсвечиваем: «ты здесь»
 
   DATA.blocks.forEach(function (b, i) {
     var stats = Adaptive.blockStats(b.id);
@@ -122,13 +139,15 @@ App.init('index', function (root) {
         Adaptive.lessonsOfModule(m.id).forEach(function (l, n) {
           var st = Store.lesson(l.id);
           var open = Adaptive.lessonUnlocked(l.id);
+          var isNext = open && !st.done && !nextMarked;
+          if (isNext) nextMarked = true;
           var mark = st.done ? '✔' : (open ? String(n + 1) : '🔒');
           var inner = [
             el('span', { class: 'lesson-mark', text: mark }),
             el('span', { class: 'lesson-name', text: l.title }),
-            el('span', { class: 'lesson-meta', text: st.done ? 'лучший: ' + st.best + '%' : l.minutes + ' мин' })
+            el('span', { class: 'lesson-meta', text: st.done ? 'лучший: ' + st.best + '%' : (isNext ? '▶ ты здесь · ' : '') + l.minutes + ' мин' })
           ];
-          var cls = 'lesson-item' + (st.done ? ' done' : '') + (open ? '' : ' locked');
+          var cls = 'lesson-item' + (st.done ? ' done' : '') + (open ? '' : ' locked') + (isNext ? ' next' : '');
           list.appendChild(el('li', {}, open
             ? el('a', { class: cls, href: 'lesson.html?id=' + l.id }, inner)
             : el('div', { class: cls, 'aria-disabled': 'true' }, inner)));

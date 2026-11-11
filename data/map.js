@@ -30,5 +30,8 @@ DATA.topicLinks = [
   ['think-risk', 'invest-diversify'],     // распределение риска
   ['think-reports', 'business-ratios'],   // показатели считаются по отчётам компании
   ['think-margin', 'business-unit'],      // маржа и точка безубыточности на одного клиента
+  ['pct-change', 'life-currency'],        // изменение курса — рост и падение на %
+  ['think-ev', 'life-insurance'],         // ожидаемый убыток — вероятность × размер
+  ['money-rule72', 'life-longterm'],      // сложный процент на длинном сроке
   ['think-discount', 'invest-yield']      // доходность — ставка, приводящая будущие выплаты к цене
 ];

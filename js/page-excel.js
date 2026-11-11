@@ -321,6 +321,7 @@ App.init('excel', function (root) {
       grid.setReadOnly(true);
       checkBtn.disabled = true; skipBtn.disabled = true; resetBtn.disabled = true;
       feedback.className = 'feedback fade-in ' + (correct ? 'ok' : 'bad');
+      if (correct) App.confetti(feedback);
       feedback.innerHTML = '';
       feedback.appendChild(el('p', { class: 'fb-head', text: correct ? '✔ Верно!' : (dontKnow ? '🤔 Ничего страшного — разберём вместе' : '✘ Пока неверно') }));
       if (!correct && !dontKnow && res.reasons.length) {

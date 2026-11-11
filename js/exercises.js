@@ -75,7 +75,7 @@
   };
 
   // ---------- отрисовка ----------
-  // opts: {hints:bool, record:bool=true, skipNotebook:bool, onResult(res), onNext(), nextLabel}
+  // opts: {hints:bool, record:bool=true, skipNotebook:bool, onResult(res), onNext(), nextLabel, autofocus:bool=true}
   // Кейс: несколько шагов-задач подряд; итог записывается одной записью (верно, если ≥ Rules.cases.passPercent шагов)
   function renderCase(box, ex, opts) {
     var el = App.el, n = ex.parts.length, results = [];
@@ -218,8 +218,8 @@
     card.appendChild(el('div', { class: 'ex-actions' }, [checkBtn, skipBtn]));
     card.appendChild(feedback);
     box.appendChild(card);
-    if (input) input.focus();
-    if (gateInput) gateInput.focus();
+    if (input && opts.autofocus !== false) input.focus();
+    if (gateInput && opts.autofocus !== false) gateInput.focus();
 
     // Показать варианты (запоминаем, что ученик успел написать до этого)
     function reveal() {
@@ -262,6 +262,7 @@
 
       var head = res.dontKnow ? 'Ничего страшного — разберём вместе' : (res.correct ? 'Верно!' : 'Пока неверно');
       feedback.className = 'feedback fade-in ' + (res.correct ? 'ok' : 'bad');
+      if (res.correct) App.confetti(feedback);
       feedback.appendChild(el('p', { class: 'fb-head' }, [(res.correct ? '✔ ' : (res.dontKnow ? '🤔 ' : '✘ ')) + head]));
       if (!res.correct) {
         feedback.appendChild(el('p', { class: 'fb-answer' }, ['Правильный ответ: ', el('b', { text: Ex.answerText(ex) })]));
