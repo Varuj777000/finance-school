@@ -36,6 +36,7 @@ js/
   map.js        # KnowledgeMap: карта знаний на странице «Прогресс» (подключён только в progress.html)
   budget.js     # Budget: расчёты «Моего бюджета» (подключён только в budget.html); page-budget.js — интерфейс страницы
   bank.js       # Bank: расчёты вклада и кредита (подключён только в bank.html); page-bank.js — интерфейс страницы
+  practice/     # режимы practice.html (train, logic, series, review, notebook, exam): Practice.modes.<имя> = function (root, params); общая часть и window.Practice — в page-practice.js
   page-<имя>.js # логика конкретной страницы (page-excel.js — интерфейс Excel-тренажёра)
 ```
 Порядок скриптов на каждой странице: `data/*` → `rules` → `sheet-engine` → `storage` → `adaptive` → `validate` → `app` → `exercises` → (`calculators` — только в lesson.html) → `page-*`. Новый data-файл (и `sheet-engine.js`) нужно добавить во **все семь** HTML (валидация и адаптивность работают на всей базе).
@@ -184,7 +185,7 @@ js/
 
 ## Режим «сначала сам» (`Rules.solveFirst`)
 - В задачах с выбором (`choice`, в том числе шаги кейсов, задача дня и логика) варианты скрыты (`.opts.is-hidden`), пока ученик не нажмёт «Показать варианты»; до этого кнопка «Проверить» отключена. Над вариантами — поле «Твой ответ — по желанию»: написанное попадает в разбор («Твой ответ до вариантов: …», `res.committed`). Сам ответ с верным **не сравнивается** (для `choice` это ненадёжно), поэтому «решил сам» нигде не считается и не записывается — режим работает как барьер против «узнавания».
-- «Не знаю» до показа вариантов раскрывает их, чтобы видно было верный. Кнопка «Выключить режим» в карточке пишет `Store.setSetting('solveFirst', false)`; включается чекбоксом на страницах «Тренировка» и «Серия» (`page-practice.js: solveFirstToggle`). Настройка `settings.solveFirst` (по умолчанию `Rules.solveFirst.defaultOn`) входит в экспорт/импорт; `sanitize` принимает только boolean. Отключить режим для конкретного показа можно через `Exercises.render(..., {solveFirst: false})`.
+- «Не знаю» до показа вариантов раскрывает их, чтобы видно было верный. Кнопка «Выключить режим» в карточке пишет `Store.setSetting('solveFirst', false)`; включается чекбоксом на страницах «Тренировка» и «Серия» (`page-practice.js: Practice.solveFirstToggle`). Настройка `settings.solveFirst` (по умолчанию `Rules.solveFirst.defaultOn`) входит в экспорт/импорт; `sanitize` принимает только boolean. Отключить режим для конкретного показа можно через `Exercises.render(..., {solveFirst: false})`.
 - Числовые и текстовые задачи режим не затрагивает: там и так нужно ввести ответ сам.
 
 ## Повторение по расписанию (`practice.html?mode=review`, `Rules.review`)
