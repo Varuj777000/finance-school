@@ -125,10 +125,19 @@ sb.run("Store.setBudget('ерунда')");
 ok(J(sb.run('Store.budget()')) === J(JSON.parse(blankSnap).budget), 'setBudget(строка) -> пустой бюджет');
 
 // ---------- 3. внутренние записи: известные пробелы очистки ----------
-var r1 = safe(function () { var k = mk(J({ topics: { a: 5 } })); k.run("Store.recordAnswer({exId:'e',topicId:'a',correct:true})"); });
-if (r1.err) note('ошибка: topics = {a: 5} (не объект) -> Store.recordAnswer падает: ' + r1.err + ' (storage.js, sanitize не проверяет записи тем)');
-var r2 = safe(function () { return mk(J({ days: { '2026-01-01': null } })).run('Store.streak().current'); });
-if (r2.err) note('ошибка: days = {дата: null} -> Store.streak() падает: ' + r2.err + ' (storage.js, sanitize не проверяет записи дней; так же Store.totals)');
+function clean(raw, code) { return safe(function () { return mk(J(raw)).run(code); }); }
+ok(!clean({ topics: { a: 5, b: null, c: { recent: 'x', attempts: 'y' } } }, "Store.recordAnswer({exId:'e',topicId:'a',correct:true}); Store.recordAnswer({exId:'e',topicId:'c',correct:false}); Store.topic('b')").err, 'topics: не-объекты выбрасываются, recordAnswer не падает');
+ok(clean({ topics: { c: { recent: 'x', attempts: -4 } } }, "Store.topic('c').recent.length + Store.topic('c').attempts").v === 0, 'topics: recent не массив -> [], attempts < 0 -> 0');
+var dr = { days: { '2026-01-01': null, '2026-01-02': 5, 'мусор': { answered: 1, correct: 1 }, '2026-01-03': { answered: 'x', correct: -1, t: 7 } } };
+ok(!clean(dr, 'Store.streak(); Store.totals(); Store.dayTopics("2026-01-03")').err && J(clean(dr, 'Object.keys(Store.days())').v) === '["2026-01-03"]' && clean(dr, 'Store.totals().answered').v === 0, 'days: битые записи и ключи не-даты выбрасываются, числа чинятся, streak/totals не падают');
+ok(!clean({ exercises: { a: 3, b: null, c: { seen: 'x' } } }, "Store.exercise('a'); Store.recordAnswer({exId:'c',topicId:'t',correct:true}); Store.recordAnswer({exId:'a',topicId:'t',correct:false})").err && clean({ exercises: { a: 3 } }, "Store.exercise('a').seen").v === 0, 'exercises: не-объекты выбрасываются, битые поля чинятся');
+ok(!clean({ lessons: { a: 3, b: null, c: { done: 'да', best: 'x' } } }, "Store.completeLesson('a',100,true); Store.completeLesson('c',50,false)").err && clean({ lessons: { c: { done: 'да' } } }, "Store.lesson('c').done").v === false, 'lessons: не-объекты выбрасываются, done только true');
+var nbr = { notebook: { a: 7, b: { topicId: 5 }, c: { topicId: 't', streak: 'x', wrong: -1 } } };
+ok(!clean(nbr, "Store.notebook(); Store.notebookResult('c', true); Store.recordAnswer({exId:'c',topicId:'t',correct:false})").err && clean(nbr, 'Store.notebook().length').v === 1, 'notebook: записи без темы и не-объекты выбрасываются');
+ok(clean({ exams: { a: { best: 'x', passed: true }, b: 5, c: null } }, "Store.exam('a').attempts + Store.exam('b').attempts + Store.exam('c').attempts").v === 0, 'exams: битые записи выбрасываются');
+var plr = { plan: { '2026-01-01': { review: 5, lesson: { ref: 'l' } }, 'мусор': {}, '2026-01-02': 3 } };
+ok(!clean(plr, "Store.planState('2026-01-01'); Store.planDone('2026-01-01','train')").err && J(clean(plr, "Store.planState('2026-01-01')").v) === '{"lesson":{"ref":"l"}}', 'plan: битые шаги и даты выбрасываются');
+ok(!clean({ logic: { '2026-01-01': 5, '2026-01-02': null }, puzzle: { a: 'x', '2026-01-01': null } }, "Store.logicDaily('2026-01-01'); Store.setLogicDaily('2026-01-01',{done:true}); Store.puzzleOffset('2026-01-01'); Store.setPuzzleOffset('a',2)").err && clean({ logic: { x: 5 } }, "Store.logicDaily('x')").v === null, 'logic/puzzle: не-объекты выбрасываются, чтение и запись не падают');
 // то, что должно держаться: массив/строка в записи темы не ломает чтение
 ok(!safe(function () { var k = mk(J({ topics: { a: 'x' }, exercises: { b: [] }, lessons: { l: 5 } })); k.run("Store.topic('a'); Store.exercise('b'); Store.lesson('l'); Store.review('a')"); }).err, 'чтение записей-не-объектов (topic/exercise/lesson/review) не падает');
 

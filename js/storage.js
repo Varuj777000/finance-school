@@ -66,12 +66,55 @@
     return out;
   }
 
+  // ---------- очистка вложенных записей: битая чинится или выбрасывается ----------
+  function nn(v, d) { return typeof v === 'number' && isFinite(v) && v >= 0 ? v : (d || 0); }
+  function cleanRecords(s) {
+    var DATE = /^\d{4}-\d{2}-\d{2}$/;
+    Object.keys(s.topics).forEach(function (id) {
+      var t = s.topics[id];
+      if (!isObj(t)) { delete s.topics[id]; return; }
+      t.attempts = nn(t.attempts); t.correct = nn(t.correct); t.wrong = nn(t.wrong); t.lastAt = nn(t.lastAt);
+      t.priority = typeof t.priority === 'number' && isFinite(t.priority) ? t.priority : 0;
+      t.recent = Array.isArray(t.recent) ? t.recent.filter(function (x) { return typeof x === 'number' && isFinite(x); }) : [];
+    });
+    Object.keys(s.exercises).forEach(function (id) {
+      var e = s.exercises[id];
+      if (!isObj(e)) { delete s.exercises[id]; return; }
+      e.seen = nn(e.seen); e.correct = nn(e.correct); e.wrong = nn(e.wrong); e.lastAt = nn(e.lastAt);
+      e.last = typeof e.last === 'number' && isFinite(e.last) ? e.last : null;
+    });
+    Object.keys(s.lessons).forEach(function (id) {
+      var l = s.lessons[id];
+      if (!isObj(l)) { delete s.lessons[id]; return; }
+      l.done = l.done === true; l.best = nn(l.best); l.attempts = nn(l.attempts); l.completedAt = nn(l.completedAt);
+    });
+    Object.keys(s.days).forEach(function (k) {
+      var d = s.days[k];
+      if (!DATE.test(k) || !isObj(d)) { delete s.days[k]; return; }
+      d.answered = nn(d.answered); d.correct = nn(d.correct);
+      if (d.t !== undefined && !isObj(d.t)) delete d.t;
+      if (d.cleared !== undefined && typeof d.cleared !== 'number') delete d.cleared;
+    });
+    Object.keys(s.logic).forEach(function (k) { if (!isObj(s.logic[k])) delete s.logic[k]; });
+    Object.keys(s.puzzle).forEach(function (k) { if (!isObj(s.puzzle[k])) delete s.puzzle[k]; });
+    Object.keys(s.notebook).forEach(function (id) {
+      var n = s.notebook[id];
+      if (!isObj(n) || typeof n.topicId !== 'string') { delete s.notebook[id]; return; }
+      n.firstAt = nn(n.firstAt); n.lastAt = nn(n.lastAt); n.wrong = nn(n.wrong, 1); n.streak = nn(n.streak);
+    });
+    Object.keys(s.plan).forEach(function (k) {
+      if (!DATE.test(k) || !isObj(s.plan[k])) { delete s.plan[k]; return; }
+      Object.keys(s.plan[k]).forEach(function (st) { if (!isObj(s.plan[k][st])) delete s.plan[k][st]; });
+    });
+  }
+
   function sanitize(raw) {
     var s = blank();
     if (!isObj(raw)) return s;
     ['lessons', 'topics', 'exercises', 'days', 'logic', 'puzzle', 'notebook', 'plan'].forEach(function (k) {
       if (isObj(raw[k])) s[k] = raw[k];
     });
+    cleanRecords(s);
     if (typeof raw.cleared === 'number' && raw.cleared >= 0) s.cleared = raw.cleared;
     if (isObj(raw.exams)) Object.keys(raw.exams).forEach(function (id) {
       var e = raw.exams[id];
