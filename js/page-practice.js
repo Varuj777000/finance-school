@@ -19,7 +19,7 @@ Practice.solveFirstToggle = function () {
 App.init('practice', function (root) {
   var el = App.el;
   var modeParam = App.param('mode');
-  var mode = modeParam === 'logic' ? 'logic' : (modeParam === 'series' ? 'series' : (modeParam === 'notebook' ? 'notebook' : (modeParam === 'review' ? 'review' : (modeParam === 'exam' ? 'exam' : 'train'))));
+  var mode = modeParam === 'logic' ? 'logic' : (modeParam === 'series' ? 'series' : (modeParam === 'notebook' ? 'notebook' : (modeParam === 'review' ? 'review' : (modeParam === 'exam' ? 'exam' : (modeParam === 'placement' ? 'placement' : 'train')))));
   var focusTopic = App.param('topic');
   var nbCount = Store.notebook().length, dueCount = Adaptive.dueTopics().length;
 
@@ -29,7 +29,8 @@ App.init('practice', function (root) {
     el('a', { class: 'tab' + (mode === 'series' ? ' active' : ''), href: 'practice.html?mode=series', role: 'tab', text: 'Серия' }),
     el('a', { class: 'tab' + (mode === 'review' ? ' active' : ''), href: 'practice.html?mode=review', role: 'tab', text: dueCount ? 'Повторение (' + dueCount + ')' : 'Повторение' }),
     el('a', { class: 'tab' + (mode === 'notebook' ? ' active' : ''), href: 'practice.html?mode=notebook', role: 'tab', text: nbCount ? 'Ошибки (' + nbCount + ')' : 'Ошибки' }),
-    el('a', { class: 'tab' + (mode === 'exam' ? ' active' : ''), href: 'practice.html?mode=exam', role: 'tab', text: 'Экзамен' })
+    el('a', { class: 'tab' + (mode === 'exam' ? ' active' : ''), href: 'practice.html?mode=exam', role: 'tab', text: 'Экзамен' }),
+    el('a', { class: 'tab' + (mode === 'placement' ? ' active' : ''), href: 'practice.html?mode=placement', role: 'tab', text: 'Диагностика' })
   ]);
   var stage = el('div', { class: 'practice-stage' });
   root.appendChild(el('h1', { class: 'page-title', text: 'Практика' }));

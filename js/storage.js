@@ -19,10 +19,11 @@
       budget: emptyBudget(), // «Мой бюджет»: {income:[{id,name,amount}], expenses:[{id,name,cat,amount}], goal:{name,target,saved,monthly,rate,inflation}}
       achievements: {},// id достижения -> 'YYYY-MM-DD' (когда получено; остаётся навсегда)
       counts: { unaided: 0, variants: 0, run: 0, runBest: 0 }, // новые верные без подсказок, из них «новые варианты», серия подряд, лучшая серия
+      placement: null, // входная диагностика: {date, known:[id уроков, отмеченных пройденными]}
       exams: {},       // экзамены: id блока -> {best, last, attempts, passed}
       plan: {},        // 'YYYY-MM-DD' -> {шаг: {ref}}: что из «Плана на сегодня» выполнено (review, notebook, lesson, train, puzzle)
       cleared: 0,      // сколько задач ушло из тетради (решены верно Rules.notebook.clearStreak раз подряд)
-      settings: { trainingMinutes: Rules.training.defaultMinutes, solveFirst: Rules.solveFirst.defaultOn, weekGoalDays: Rules.goals.defaultDays }
+      settings: { trainingMinutes: Rules.training.defaultMinutes, solveFirst: Rules.solveFirst.defaultOn, weekGoalDays: Rules.goals.defaultDays, placementHidden: false }
     };
   }
 
@@ -137,6 +138,11 @@
       var t = s.topics[id], r = isObj(t) ? t.review : null;
       if (isObj(t) && r !== undefined && !(isObj(r) && typeof r.step === 'number' && r.step >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(r.due)))) delete t.review;
     });
+    if (isObj(raw.placement) && /^\d{4}-\d{2}-\d{2}$/.test(String(raw.placement.date)) && Array.isArray(raw.placement.known)) {
+      var seenK = {};
+      s.placement = { date: raw.placement.date, known: raw.placement.known.filter(function (id) { if (typeof id !== 'string' || seenK[id]) return false; seenK[id] = 1; return true; }) };
+    }
+    if (isObj(raw.settings) && typeof raw.settings.placementHidden === 'boolean') s.settings.placementHidden = raw.settings.placementHidden;
     if (typeof raw.createdAt === 'number') s.createdAt = raw.createdAt;
     if (isObj(raw.settings) && Rules.training.allowedMinutes.indexOf(raw.settings.trainingMinutes) >= 0) {
       s.settings.trainingMinutes = raw.settings.trainingMinutes;
@@ -232,7 +238,7 @@
   Store.lesson = function (id) {
     var l = ensure().lessons[id];
     if (!l) return { done: false, best: 0, attempts: 0, completedAt: 0 };
-    return { done: !!l.done, best: l.best || 0, attempts: l.attempts || 0, completedAt: l.completedAt || 0 };
+    return { done: !!l.done, best: l.best || 0, attempts: l.attempts || 0, completedAt: l.completedAt || 0, placed: !!l.placed };
   };
 
   Store.days = function () { return JSON.parse(JSON.stringify(ensure().days)); };
@@ -434,10 +440,38 @@
     l.attempts++;
     l.best = Math.max(l.best, percent);
     if (passed && !l.done) { l.done = true; l.completedAt = Store.now().getTime(); }
+    if (passed && l.placed) delete l.placed; // честно пройден заново — теперь считается в достижениях
     if (passed) markPlan(s, Store.dateKey(), 'lesson', id);
     save();
     fireChange();
   };
+
+  // Урок «уже знаю» по диагностике: считается пройденным, но только подряд с начала модуля (предыдущий урок уже пройден).
+  // best = Rules.placement.bestOnPlaced (зачёт, не 100%: «идеально» не засчитываем), attempts не растёт, completedAt = сейчас, placed: true.
+  // Возвращает true, если урок отмечен.
+  Store.markLessonKnown = function (id) {
+    var s = ensure(), l = (DATA.lessons || []).filter(function (x) { return x.id === id; })[0];
+    if (!l || (s.lessons[id] && s.lessons[id].done)) return false;
+    var list = DATA.lessons.filter(function (x) { return x.moduleId === l.moduleId; }), i = list.indexOf(l);
+    if (i > 0 && !(s.lessons[list[i - 1].id] && s.lessons[list[i - 1].id].done)) return false;
+    var r = s.lessons[id] || (s.lessons[id] = { done: false, best: 0, attempts: 0, completedAt: 0 });
+    r.done = true; r.placed = true;
+    r.best = Math.max(r.best || 0, Rules.placement.bestOnPlaced);
+    r.completedAt = Store.now().getTime();
+    save();
+    fireChange();
+    return true;
+  };
+
+  Store.placement = function () {
+    var p = ensure().placement;
+    return isObj(p) ? { date: p.date, known: p.known.slice() } : null;
+  };
+  Store.setPlacement = function (known) {
+    ensure().placement = { date: Store.dateKey(), known: known.slice() };
+    save();
+  };
+  Store.lessonPlaced = function (id) { var l = ensure().lessons[id]; return !!(l && l.done && l.placed); };
 
   // Экзамен по блоку: лучший результат и «сдан» остаются навсегда
   Store.exam = function (id) {
