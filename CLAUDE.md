@@ -11,12 +11,13 @@
 
 ## Структура
 ```
-index.html  lesson.html  practice.html  progress.html  excel.html  budget.html  bank.html   # страницы-оболочки (одинаковый список скриптов)
+index.html  lesson.html  practice.html  progress.html  excel.html  budget.html  bank.html  glossary.html   # страницы-оболочки (одинаковый список скриптов)
 css/style.css
 tests/                    # тесты на Node, сайт их не подключает (см. раздел «Тесты»)
 data/
   generators.js / generators-concepts.js / generators-protect.js / generators-invest.js / generators-logic.js / generators-excel.js / generators-extra.js / generators-life.js  # шаблоны «новых вариантов» (см. раздел внизу)
   map.js                  # DATA.topicLinks — связи между темами для карты знаний (см. раздел внизу)
+  glossary.js             # DATA.glossary — словарь терминов (см. раздел внизу)
   achievements.js         # DATA.achievements / achievementGroups — достижения (см. раздел внизу)
   dsl.js                  # DATA.mk.group(...) — помощник для компактной записи задач
   blocks.js               # DATA.blocks, DATA.modules, DATA.topics
@@ -33,13 +34,14 @@ js/
   sheet-ui.js   # SheetUI.mountTask: сетка и карточка задания-таблицы (подключён в excel.html и practice.html)
   sheet-engine.js # Sheet: движок формул мини-Excel (парсер, пересчёт, функции, проверка заданий, CSV)
   calculators.js # Calculators: интерактивные калькуляторы в уроках (подключён только в lesson.html)
+  glossary.js   # Glossary: поиск и подсветка терминов (подключён в lesson.html и glossary.html); page-glossary.js — страница словаря
   map.js        # KnowledgeMap: карта знаний на странице «Прогресс» (подключён только в progress.html)
   budget.js     # Budget: расчёты «Моего бюджета» (подключён только в budget.html); page-budget.js — интерфейс страницы
   bank.js       # Bank: расчёты вклада и кредита (подключён только в bank.html); page-bank.js — интерфейс страницы
   practice/     # режимы practice.html (train, logic, series, review, notebook, exam): Practice.modes.<имя> = function (root, params); общая часть и window.Practice — в page-practice.js
   page-<имя>.js # логика конкретной страницы (page-excel.js — интерфейс Excel-тренажёра)
 ```
-Порядок скриптов на каждой странице: `data/*` → `rules` → `sheet-engine` → `storage` → `adaptive` → `validate` → `app` → `exercises` → (`calculators` — только в lesson.html) → `page-*`. Новый data-файл (и `sheet-engine.js`) нужно добавить во **все семь** HTML (валидация и адаптивность работают на всей базе).
+Порядок скриптов на каждой странице: `data/*` → `rules` → `sheet-engine` → `storage` → `adaptive` → `validate` → `app` → `exercises` → (`calculators` — только в lesson.html) → `page-*`. Новый data-файл (и `sheet-engine.js`) нужно добавить во **все восемь** HTML (валидация и адаптивность работают на всей базе).
 
 ## Модель данных
 Иерархия: **блок → модуль → урок**; урок связан с **темой** (`topic`); задачи привязаны к теме и (для обычных) к уроку.
@@ -79,7 +81,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра).
+- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра), `glossary`.
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
@@ -247,3 +249,10 @@ js/
 - **Шапка:** меню с иконками (`NAV[].icon`), справа счётчик серии дней `.streak-chip` (обновляется в `Store.onChange`). На телефоне меню закреплено внизу; размытие шапки — на `::before`, иначе `backdrop-filter` сделал бы шапку контейнером для `position: fixed`.
 - **Движение:** плавающий фон (`body::before`), переливающийся первый экран (`.hero`, `.hero-deco`), объёмные кнопки (`--edge`), «тряска» неверного и «pop» верного ответа — всё на CSS. Из JS (`App`): `App.countUp(node)` — числа «набегают» (плитки, кольцо, факты на главной), `reveal(root)` — блоки ниже экрана получают `.reveal` → `.in` при прокрутке (только то, что не видно в момент загрузки), `App.confetti(node)` — конфетти за верный ответ (`Exercises.render`, Excel). Числа — в `Rules.ui`. Всё отключается при `prefers-reduced-motion`.
 - **Главная:** первый экран (серия, кольцо общего прогресса, три факта), «План на сегодня», быстрые ссылки `.quick`, «Задача дня» (при открытии страницы без автофокуса: `Exercises.render(..., {autofocus: false})`), маршрут; первый открытый непройденный урок помечен `.lesson-item.next` («▶ ты здесь»).
+
+## Словарь терминов (`glossary.html`, `data/glossary.js`, `js/glossary.js`, `Rules.glossary`)
+- **Данные:** `DATA.glossary = [{id, term, def, aliases, lessonId}]` — 79 терминов (допустимо `Rules.glossary.minTerms…maxTerms`). `def` — 1–2 простых предложения, без привязки к стране и реальных компаний. `aliases` — формы слова (падежи) и синонимы: по ним идут поиск и подсветка. `lessonId` — урок, где термин объясняется.
+- **Валидатор** (`checkGlossary`): уникальные id, непустые `term`/`def`, существующий урок, формы (термин + синонимы, без регистра и «ё») не повторяются между терминами, число терминов в границах `Rules.glossary`.
+- **Страница** (`page-glossary.js`, подсвечивает в меню «Прогресс»): поиск по термину и синонимам (`Glossary.search`), алфавитный список, «Открыть урок», якорь `glossary.html#id`. Ссылки «📖 Словарь» — в быстрых ссылках главной и в шапке урока.
+- **Подсветка в уроке** (`Glossary.mark`, вызывается из `page-lesson.js`): в `.prose` и `.example` раздела первое вхождение каждого термина (целое слово, длинная форма раньше короткой; код, ссылки и кнопки не трогаются) оборачивается в `<button class="term">`; клик показывает карточку `Glossary.attach` (закрытие — Esc, клик вне, повторный клик; `aria-expanded`). Определения вставляются через `textContent`. Форма короче `Rules.glossary.minFormLen` не подсвечивается.
+- **Новый термин:** одна запись в `data/glossary.js` со всеми падежными формами в `aliases`; общие слова без нужды не добавляй — подсветка станет шумной.

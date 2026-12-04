@@ -244,6 +244,13 @@ window.Rules = {
     revealMargin: '0px 0px -8% 0px' // когда блок считается «въехавшим» в экран
   },
 
+  // Словарь терминов (glossary.html, подсветка в уроках)
+  glossary: {
+    minTerms: 60, maxTerms: 80,  // сколько терминов должно быть в словаре
+    minFormLen: 3,               // форма короче не подсвечивается в уроках
+    cardGap: 8                   // отступ всплывающей карточки от термина, px
+  },
+
   // Прогресс
   streak: { minAnswersPerDay: 1 },
   chartDays: 14,

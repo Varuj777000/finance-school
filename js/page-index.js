@@ -67,7 +67,8 @@ App.init('index', function (root) {
   root.appendChild(el('nav', { class: 'quick', 'aria-label': 'Быстрые ссылки' }, [
     ['progress.html#week', '📈', 'Сводка недели', 'что выросло и что просело'],
     ['progress.html#map', '🗺', 'Карта знаний', 'как темы связаны между собой'],
-    ['bank.html', '🏦', 'Проверка банка', 'что не пишут в рекламе']
+    ['bank.html', '🏦', 'Проверка банка', 'что не пишут в рекламе'],
+    ['glossary.html', '📖', 'Словарь', 'что значит каждый термин']
   ].map(function (q) {
     return el('a', { class: 'quick-card', href: q[0] }, [
       el('span', { class: 'quick-ico', 'aria-hidden': 'true', text: q[1] }),

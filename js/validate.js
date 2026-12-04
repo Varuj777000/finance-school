@@ -156,6 +156,34 @@
     })();
   }
 
+  // Словарь: уникальные id, непустые term/def, существующий урок, формы (термин и синонимы) не повторяются между терминами
+  function checkGlossary(D, problems) {
+    var list = D.glossary || [], ids = {}, forms = {}, lessons = {};
+    (D.lessons || []).forEach(function (l) { lessons[l.id] = true; });
+    var norm = function (s) { return String(s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); };
+    var R = Rules.glossary;
+    if (list.length < R.minTerms || list.length > R.maxTerms) problems.push('Словарь: терминов ' + list.length + ', а должно быть от ' + R.minTerms + ' до ' + R.maxTerms + '.');
+    list.forEach(function (g, i) {
+      var name = 'Словарь, термин «' + (g && g.id || '#' + (i + 1)) + '»';
+      if (!g || !g.id) { problems.push('Словарь, термин #' + (i + 1) + ': нет id.'); return; }
+      if (ids[g.id]) problems.push(name + ': id повторяется.');
+      ids[g.id] = true;
+      if (!g.term || !String(g.term).trim()) problems.push(name + ': пустой term.');
+      if (!g.def || !String(g.def).trim()) problems.push(name + ': пустое определение.');
+      if (!lessons[g.lessonId]) problems.push(name + ': урок «' + g.lessonId + '» не существует.');
+      if (g.aliases !== undefined && !Array.isArray(g.aliases)) { problems.push(name + ': aliases должен быть массивом.'); return; }
+      var own = {};
+      [g.term].concat(g.aliases || []).forEach(function (f) {
+        var k = norm(f);
+        if (!k) { problems.push(name + ': пустой синоним.'); return; }
+        if (own[k]) return;
+        own[k] = true;
+        if (forms[k] && forms[k] !== g.id) problems.push(name + ': «' + f + '» уже есть у термина «' + forms[k] + '».');
+        else forms[k] = g.id;
+      });
+    });
+  }
+
   // Достижения: уникальные id, существующая группа и метрика, целый положительный порог
   function checkAchievements(D, problems) {
     var seen = {}, groups = {};
@@ -246,6 +274,7 @@
     checkGenerators(D, problems);
     checkMap(D, problems);
     checkAchievements(D, problems);
+    checkGlossary(D, problems);
     checkBudgetRules(problems);
     checkBankRules(problems);
     return problems;
