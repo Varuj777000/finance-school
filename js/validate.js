@@ -262,6 +262,16 @@
       (l.sections || []).forEach(function (s) {
         if (s.calc && !(Rules.calculators && Rules.calculators[s.calc])) problems.push('Урок «' + l.id + '»: калькулятор «' + s.calc + '» не описан в Rules.calculators.');
         if (!s.html && !s.calc) problems.push('Урок «' + l.id + '»: раздел «' + s.title + '» пуст.');
+        if (s.check !== undefined) {
+          var c = s.check, w = 'Урок «' + l.id + '», раздел «' + s.title + '»: «Проверь себя» — ';
+          if (!c || typeof c !== 'object') { problems.push(w + 'не объект.'); return; }
+          if (typeof c.q !== 'string' || !c.q.trim()) problems.push(w + 'пустой вопрос.');
+          var os = Array.isArray(c.o) ? c.o : [];
+          if (os.length !== 3 || os.some(function (x) { return typeof x !== 'string' || !x.trim(); })) problems.push(w + 'нужно ровно 3 непустых варианта.');
+          else if (os.some(function (x, i) { return os.indexOf(x) !== i; })) problems.push(w + 'варианты повторяются.');
+          if (typeof c.a !== 'number' || c.a % 1 !== 0 || c.a < 0 || c.a >= os.length) problems.push(w + 'a — не индекс варианта.');
+          if (typeof c.why !== 'string' || !c.why.trim()) problems.push(w + 'пустое пояснение.');
+        }
       });
       var own = (D.exercises || []).filter(function (e) { return e.lessonId === l.id; });
       var n = own.length;
