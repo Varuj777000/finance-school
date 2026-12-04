@@ -23,6 +23,8 @@ DATA.lessons.forEach(function (l) {
 ok(miss.length === 0, 'check есть в каждом разделе (' + total + ' вопросов; нет: ' + miss.join('; ') + ')');
 ok(leak.length === 0, 'вопрос не содержит верный вариант целиком' + (leak.length ? ': ' + leak.join('; ') : ''));
 var pos = [0, 0, 0]; DATA.lessons.forEach(function (l) { l.sections.forEach(function (s) { if (s.check) pos[s.check.a]++; }); });
+var bw = []; DATA.lessons.forEach(function (l) { l.sections.forEach(function (s) { if (s.check && (/перечитай раздел/i.test(s.check.why) || /^Верно:/.test(s.check.why))) bw.push(l.id + ': ' + s.title); }); });
+ok(bw.length === 0, 'why без шаблонов «Верно:» и «перечитай раздел»' + (bw.length ? ': ' + bw.join('; ') : ''));
 ok(pos.every(function (n) { return n > 0; }), 'верный ответ стоит на разных местах: ' + pos.join('/'));
 // валидатор ловит плохой check
 var sec = DATA.lessons[0].sections[0], keep = sec.check;
