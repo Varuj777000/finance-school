@@ -27,7 +27,9 @@ App.init('lesson', function (root) {
   function showTheory() {
     stage.innerHTML = '';
     var st = Store.lesson(id);
-    stage.appendChild(crumbs(topic ? topic.title : ''));
+    var crumb = crumbs(topic ? topic.title : '');
+    crumb.appendChild(el('a', { class: 'crumb-glossary', href: 'glossary.html', text: '📖 Словарь →' }));
+    stage.appendChild(crumb);
     stage.appendChild(el('h1', { class: 'lesson-title', text: lesson.title }));
     stage.appendChild(el('p', { class: 'lead', text: lesson.lead }));
     if (st.done) stage.appendChild(el('p', { class: 'chip chip-done', text: '✔ Пройден · лучший результат ' + st.best + '%' }));
@@ -38,9 +40,13 @@ App.init('lesson', function (root) {
         s.html ? el('div', { class: 'prose', html: s.html }) : null
       ]);
       if (s.calc) card.appendChild(window.Calculators ? Calculators.render(s.calc) : el('p', { class: 'error', text: 'Калькулятор не загружен.' }));
-      if (s.example) card.appendChild(el('div', { class: 'example' }, [el('b', { text: 'Пример из жизни. ' }), el('span', { html: s.example })]));
+      var exampleBox = null;
+      if (s.example) { exampleBox = el('div', { class: 'example' }, [el('b', { text: 'Пример из жизни. ' }), el('span', { html: s.example })]); card.appendChild(exampleBox); }
+      // термины словаря: первое вхождение каждого в разделе — кнопка с определением
+      if (window.Glossary) Glossary.mark([card.querySelector('.prose'), exampleBox]);
       stage.appendChild(card);
     });
+    if (window.Glossary) Glossary.attach(stage, id);
 
     var sheetLesson = Adaptive.isSheetLesson(id);
     stage.appendChild(el('div', { class: 'cta' }, [
