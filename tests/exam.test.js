@@ -31,10 +31,14 @@ ok(!Adaptive.examOpen('base'),'exam closed until lessons done');
 Adaptive.lessonsOfBlock('base').forEach(function(l){Store.completeLesson(l.id,100,true)});
 ok(Adaptive.examOpen('base')&&!Adaptive.examOpen('money'),'exam opens for finished block only');
 ['base','money','thinking','spec'].forEach(function(b){for(var r=0;r<150;r++){var t=Adaptive.buildExam(b),by={},used={},topics=Adaptive.examTopics(b).map(function(x){return x.id}),bad=0;
- t.forEach(function(e){by[e.topic]=(by[e.topic]||0)+1;if(topics.indexOf(e.topic)<0||['choice','number','text'].indexOf(e.type)<0)bad++;if(used[e.id])bad++;used[e.id]=1});
- if(t.length!==Math.min(Rules.exam.tasks,topics.length*Rules.exam.maxPerTopic)||bad||topics.some(function(x){return !by[x]||by[x]>Rules.exam.maxPerTopic})){ok(false,'exam '+b+' size '+t.length+' bad '+bad);return}
+ var xl=Adaptive.examSheetTopics(b).map(function(x){return x.id}),ns=Math.min(Rules.exam.sheetTasks,xl.length),sh=t.slice(t.length-ns),reg=t.slice(0,t.length-ns),sby={};
+ reg.forEach(function(e){by[e.topic]=(by[e.topic]||0)+1;if(topics.indexOf(e.topic)<0||['choice','number','text'].indexOf(e.type)<0)bad++;if(used[e.id])bad++;used[e.id]=1});
+ // таблицы: в конце, по одной на Excel-тему, от простых к сложным, эталон проходит проверку
+ sh.forEach(function(e,k){if(e.type!=='sheet'||xl.indexOf(e.topic)<0||sby[e.topic]||(k&&sh[k-1].difficulty>e.difficulty)||!Sheet.checkTask(e,Sheet.referenceModel(e)).ok)bad++;sby[e.topic]=1});
+ if(t.length!==Math.min(Rules.exam.tasks-ns,topics.length*Rules.exam.maxPerTopic)+ns||bad||topics.some(function(x){return !by[x]||by[x]>Rules.exam.maxPerTopic})){ok(false,'exam '+b+' size '+t.length+' bad '+bad);return}
 } ok(true,'exam composition '+b)});
-ok(Adaptive.examTopics('money').every(function(t){return t.tool!=='excel'}),'no excel in exam');
+ok(Adaptive.examSheetTopics('money').length===4&&Adaptive.examSheetTopics('base').length===0&&Adaptive.examSheetTopics('spec').length===0,'sheet topics only in money');
+ok(Adaptive.buildExam('money').filter(function(e){return e.type==='sheet'}).length===Rules.exam.sheetTasks&&Adaptive.buildExam('base').every(function(e){return e.type!=='sheet'}),'sheets in money exam only');
 ok(Store.exam('base').attempts===0&&!Store.exam('base').passed,'exam default');
 Store.recordExam('base',60); ok(Store.exam('base').best===60&&!Store.exam('base').passed&&Adaptive.METRICS.exams()===0,'failed exam');
 Store.recordExam('base',Rules.exam.passPercent); ok(Store.exam('base').passed&&Adaptive.METRICS.exams()===1,'passed exam');

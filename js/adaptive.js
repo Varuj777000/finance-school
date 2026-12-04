@@ -621,10 +621,23 @@
     return s.total > 0 && s.pct >= Rules.exam.openPercent && A.examTopics(blockId).length > 0;
   };
 
-  // Смешанные задачи по темам блока: темы идут по кругу, по возможности новые варианты. Кейсы и таблицы не входят
+  // Excel-темы блока: из них в экзамен идут задания-таблицы
+  A.examSheetTopics = function (blockId) {
+    return DATA.topics.filter(function (t) { return t.blockId === blockId && t.lessonId && t.tool === 'excel'; });
+  };
+
+  // Смешанные задачи по темам блока: темы идут по кругу, по возможности новые варианты. Кейсы не входят.
+  // Если в блоке есть Excel-темы, последние Rules.exam.sheetTasks задач — таблицы (по одной на тему)
   A.buildExam = function (blockId, rng) {
     rng = rng || Math.random;
     var E = Rules.exam, topics = shuffled(A.examTopics(blockId), rng), out = [], used = {};
+    var sheets = shuffled(A.examSheetTopics(blockId), rng).slice(0, E.sheetTasks).map(function (t) {
+      var g = A.generate(t.id, rng);
+      if (g) return g;
+      var pool = (DATA.exercises || []).filter(function (e) { return e.topic === t.id && e.type === 'sheet'; });
+      return pool.length ? pool[Math.floor(rng() * pool.length)] : null;
+    }).filter(Boolean);
+    var limit = E.tasks - sheets.length;
     var fresh = function (g) { return used['gen-' + g.id]; };
     function next(t) {
       var g = A.generate(t.id, rng, fresh);
@@ -636,9 +649,10 @@
       return ex;
     }
     for (var round = 0; round < E.maxPerTopic; round++) {
-      topics.forEach(function (t) { if (out.length < E.tasks) { var x = next(t); if (x) out.push(x); } });
+      topics.forEach(function (t) { if (out.length < limit) { var x = next(t); if (x) out.push(x); } });
     }
-    return shuffled(out, rng);
+    sheets.sort(function (a, b) { return a.difficulty - b.difficulty; });
+    return shuffled(out, rng).concat(sheets);
   };
 
   // ---------- логика дня ----------

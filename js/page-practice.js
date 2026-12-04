@@ -327,7 +327,7 @@ App.init('practice', function (root) {
     var E = Rules.exam;
     var card = el('section', { class: 'card fade-in' }, [
       el('h2', { text: 'Экзамен по блоку' }),
-      el('p', { class: 'muted', text: E.tasks + ' задач вперемешку по всем темам блока, часто на новых числах. Подсказок нет. Чтобы сдать, нужно ' + E.passPercent + '% верных. Экзамен не закрывает уроки: пересдавать можно сколько угодно.' })
+      el('p', { class: 'muted', text: E.tasks + ' задач вперемешку по всем темам блока, часто на новых числах. Подсказок нет. Чтобы сдать, нужно ' + E.passPercent + '% верных. В блоке с Excel последние ' + E.sheetTasks + ' задания — таблицы. Экзамен не закрывает уроки: пересдавать можно сколько угодно.' })
     ]);
     var list = el('ul', { class: 'topic-list' });
     DATA.blocks.forEach(function (b) {
@@ -359,12 +359,14 @@ App.init('practice', function (root) {
       bar.innerHTML = '';
       bar.appendChild(App.progressBar(Math.round(run.i / tasks.length * 100)));
       var last = run.i === tasks.length - 1;
-      Exercises.render(box, tasks[run.i], {
+      var hooks = {
         hints: false,
         nextLabel: last ? 'Показать результат' : 'Дальше →',
         onResult: function (r) { run.results[run.i] = !!r.correct; },
-        onNext: function () { if (last) return summary(); run.i++; show(); }
-      });
+        onNext: function () { if (last) return summary(); run.i++; show(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      };
+      if (tasks[run.i].type === 'sheet') SheetUI.mountTask(box, tasks[run.i], hooks); // задание-таблица
+      else Exercises.render(box, tasks[run.i], hooks);
     }
 
     function summary() {

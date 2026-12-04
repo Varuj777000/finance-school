@@ -30,6 +30,7 @@ js/
   validate.js   # Validate: проверка данных, красный баннер
   app.js        # App: DOM-помощник el(), шапка, баннеры, App.init(page, render)
   exercises.js  # Exercises: check() и render() для choice / number / text
+  sheet-ui.js   # SheetUI.mountTask: сетка и карточка задания-таблицы (подключён в excel.html и practice.html)
   sheet-engine.js # Sheet: движок формул мини-Excel (парсер, пересчёт, функции, проверка заданий, CSV)
   calculators.js # Calculators: интерактивные калькуляторы в уроках (подключён только в lesson.html)
   map.js        # KnowledgeMap: карта знаний на странице «Прогресс» (подключён только в progress.html)
@@ -124,7 +125,7 @@ js/
 - Курсы валют, ставки, вероятности и условия страховок — **учебные, без привязки к стране**; пенсионные системы стран не описываем. Без прогнозов курса и советов, что покупать: объясняем расчёт и риск.
 
 ## Экзамен по блоку (`practice.html?mode=exam[&block=ID]`, `Rules.exam`)
-- Открывается, когда пройдены все уроки блока (`Adaptive.examOpen`, порог `Rules.exam.openPercent`). `Adaptive.buildExam(blockId, rng)` берёт темы блока по кругу (`maxPerTopic` на тему, всего `tasks`, один шаблон — один раз), по возможности новые варианты, иначе обычные задачи; кейсы и таблицы не входят, Excel-темы тоже. Порядок перемешан, подсказок нет.
+- Открывается, когда пройдены все уроки блока (`Adaptive.examOpen`, порог `Rules.exam.openPercent`). `Adaptive.buildExam(blockId, rng)` берёт темы блока по кругу (`maxPerTopic` на тему, всего `tasks`, один шаблон — один раз), по возможности новые варианты, иначе обычные задачи; кейсы не входят. Порядок перемешан, подсказок нет. Если в блоке есть Excel-темы (`Adaptive.examSheetTopics`, сейчас только «Деньги»), последние `Rules.exam.sheetTasks` задач из общего числа — **задания-таблицы**: по одной на случайную Excel-тему, от простых к сложным, новым вариантом; их рисует `SheetUI.mountTask` (с обычными `Rules.sheet.attempts` попытками).
 - Ответы пишутся через обычный `Store.recordAnswer`, ошибки идут в тетрадь. `Store.recordExam(id, pct)` хранит `exams[id] = {best, last, attempts, passed}` (`passed` и `best` не ухудшаются), `sanitize` отбрасывает мусор. **Экзамен ничего не блокирует.** Метрика достижений `exams`. Вход: вкладка «Экзамен» и кнопка в карточке блока на главной.
 
 ## Excel-тренажёр (модуль `excel`, блок `money`)
