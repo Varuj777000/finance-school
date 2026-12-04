@@ -79,7 +79,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра). Строки `NOTE` в выводе `storage` — известные пробелы очистки вложенных записей, не ошибки набора.
+- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра).
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
