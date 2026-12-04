@@ -309,6 +309,14 @@ a.lesson-item:hover { border-color: var(--primary); transform: translateX(6px); 
 .pairs { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .pairs li { background: var(--surface-2); border-radius: 12px; padding: 8px 12px; font-weight: 800; text-align: center; transition: transform .25s var(--spring), background .2s; }
 .pairs li:hover { transform: scale(1.06); background: var(--primary-soft); }
+/* «Проверь себя» после раздела теории */
+.selfcheck { margin-top: 16px; padding: 14px 18px; border: 2px dashed var(--primary); border-radius: var(--radius-sm); background: var(--primary-soft); }
+.selfcheck h3 { margin: 0 0 6px; }
+.selfcheck-q { font-weight: 700; margin: 0 0 4px; }
+.selfcheck .opts { margin: 10px 0; }
+.selfcheck-res { min-height: 1.4em; font-weight: 600; }
+.selfcheck-res.ok { color: var(--accent-strong); }
+.selfcheck-res.bad { color: var(--danger-strong); }
 .example { background: var(--accent-soft); border-radius: var(--radius-sm); padding: 14px 18px; margin-top: 10px; border-left: 5px solid var(--accent); }
 
 /* ---------- упражнения ---------- */
