@@ -4,7 +4,7 @@ const root=process.argv[2]||path.join(__dirname,'..'); const store={};
 const ctx={window:{},console,localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]},document:{getElementById:()=>null,addEventListener(){},createElement:()=>({})},location:{search:''},URLSearchParams};
 ctx.window=ctx; vm.createContext(ctx);
 const html=fs.readFileSync(path.join(root,'practice.html'),'utf8');
-[...html.matchAll(/src="([^"]+)"/g)].map(m=>m[1]).filter(s=>!/page-|app\.js|\/exercises\.js$/.test(s)||s.startsWith('data/')).forEach(s=>vm.runInContext(fs.readFileSync(path.join(root,s),'utf8'),ctx,{filename:s}));
+[...html.matchAll(/src="([^"?]+)(?:\?[^"]*)?"/g)].map(m=>m[1]).filter(s=>!/page-|app\.js|\/exercises\.js$/.test(s)||s.startsWith('data/')).forEach(s=>vm.runInContext(fs.readFileSync(path.join(root,s),'utf8'),ctx,{filename:s}));
 vm.runInContext(`
 function ok(c,m){console.log((c?'OK  ':'FAIL')+' '+m)}
 var N=400, logic=DATA.topics.filter(function(t){return t.kind==='logic'}), excel=DATA.topics.filter(function(t){return t.tool==='excel'});

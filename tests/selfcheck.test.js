@@ -5,7 +5,7 @@ const store = {};
 const ctx = { console, localStorage: { getItem: k => store[k] || null, setItem: (k, v) => store[k] = v, removeItem: k => delete store[k] }, URLSearchParams };
 ctx.window = ctx; vm.createContext(ctx);
 const html = fs.readFileSync(path.join(root, 'practice.html'), 'utf8');
-const srcs = [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]).filter(s => s.startsWith('data/') || /rules|sheet-engine|storage|adaptive|validate|js\/exercises/.test(s));
+const srcs = [...html.matchAll(/src="([^"?]+)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(s => s.startsWith('data/') || /rules|sheet-engine|storage|adaptive|validate|js\/exercises/.test(s));
 for (const s of srcs) vm.runInContext(fs.readFileSync(path.join(root, s), 'utf8'), ctx, { filename: s });
 vm.runInContext(`
 function ok(c,m){console.log((c?'OK  ':'FAIL')+' '+m)}

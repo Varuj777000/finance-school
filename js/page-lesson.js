@@ -29,10 +29,11 @@ App.init('lesson', function (root) {
     var box = el('div', { class: 'selfcheck' });
     var live = el('div', { class: 'selfcheck-res', role: 'status', 'aria-live': 'polite' });
     var btns = c.o.map(function (text, i) {
-      var b = el('button', { class: 'opt', type: 'button' }, [el('span', { class: 'opt-key', text: KEYS[i] }), el('span', { text: text })]);
+      var b = el('button', { class: 'opt', type: 'button', 'aria-pressed': 'false' }, [el('span', { class: 'opt-key', text: KEYS[i] }), el('span', { text: text })]);
       b.onclick = function () {
         var good = i === c.a;
-        btns.forEach(function (x) { x.classList.remove('correct', 'wrong'); });
+        btns.forEach(function (x) { x.classList.remove('correct', 'wrong'); x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
         b.classList.add(good ? 'correct' : 'wrong');
         live.className = 'selfcheck-res ' + (good ? 'ok' : 'bad');
         live.textContent = (good ? 'Верно. ' : 'Пока не так. ') + c.why;
@@ -55,6 +56,7 @@ App.init('lesson', function (root) {
     stage.appendChild(crumb);
     stage.appendChild(el('h1', { class: 'lesson-title', text: lesson.title }));
     stage.appendChild(el('p', { class: 'lead', text: lesson.lead }));
+    stage.appendChild(el('button', { type: 'button', class: 'btn btn-ghost btn-sm print-btn', text: '🖨 Распечатать конспект', onclick: function () { window.print(); } }));
     if (st.done) stage.appendChild(el('p', { class: 'chip chip-done', text: '✔ Пройден · лучший результат ' + st.best + '%' }));
 
     lesson.sections.forEach(function (s, i) {

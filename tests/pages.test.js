@@ -14,11 +14,16 @@ function walk(dir, out) {
 var pages = fs.readdirSync(root).filter(function (f) { return /\.html$/.test(f); }).sort();
 ok(pages.length >= 7, 'найдено страниц в корне: ' + pages.length + ' (' + pages.join(', ') + ')');
 
-var srcs = {};
+var srcs = {}, vers = {}, css = {};
 pages.forEach(function (p) {
   var html = fs.readFileSync(path.join(root, p), 'utf8');
   srcs[p] = [];
-  html.replace(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi, function (m, s) { srcs[p].push(s); });
+  vers[p] = [];
+  // путь без ?v=...; версии собираем отдельно
+  function add(s) { var q = s.split('?'); vers[p].push(q[1] || ''); return q[0]; }
+  html.replace(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi, function (m, s) { srcs[p].push(add(s)); });
+  css[p] = [];
+  html.replace(/<link\b[^>]*\bhref\s*=\s*["']([^"'#]+)["']/gi, function (m, s) { if (!/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(s)) css[p].push(add(s).replace(/^/, '')); });
 });
 
 // каждый подключённый файл существует и подключён один раз
@@ -83,3 +88,13 @@ pages.forEach(function (p) {
   var shared = pages.filter(function (q) { return q !== p && pg.some(function (s) { return srcs[q].indexOf(s) >= 0; }); });
   ok(shared.length === 0 || p === 'bank.html' || p === 'budget.html', p + ': page-скрипт ' + pg.join(', ') + (shared.length ? ' используется ещё в ' + shared.join(', ') : ' свой'));
 });
+
+// защита от старого кэша: у всех локальных script/link есть ?v=, и версия одна на всех страницах
+var allVers = {};
+pages.forEach(function (p) {
+  var vs = vers[p];
+  vs.forEach(function (v) { allVers[v] = true; });
+  ok(vs.length > 0 && vs.every(function (v) { return /^v=[\w.-]+$/.test(v); }), p + ': у всех script/link (' + vs.length + ') есть ?v=версия');
+});
+var vlist = Object.keys(allVers);
+ok(vlist.length === 1, 'версия одна на всех страницах и у всех файлов' + (vlist.length === 1 ? ' (' + vlist[0] + ')' : ' (разные: ' + vlist.join(', ') + ')'));

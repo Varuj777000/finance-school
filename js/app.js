@@ -158,7 +158,7 @@
   function buildHeader(active) {
     var el = App.el;
     var nav = el('nav', { class: 'nav', 'aria-label': 'Разделы' }, NAV.map(function (n) {
-      return el('a', { href: n.href, class: n.page === active ? 'active' : null, 'aria-current': n.page === active ? 'page' : null }, [
+      return el('a', { href: n.href, class: n.page === active ? 'active' : null, 'aria-current': n.page === active ? 'page' : null, 'aria-label': n.label }, [
         el('span', { class: 'nav-ico', 'aria-hidden': 'true', text: n.icon }), el('span', { text: n.label })
       ]);
     }));
@@ -173,7 +173,15 @@
 
   // page — ключ страницы для подсветки меню, render(root) — отрисовка содержимого
   App.init = function (page, render) {
+    document.body.classList.add('page-' + page);
     document.body.insertBefore(buildHeader(page), document.body.firstChild);
+    // ссылка «Перейти к содержимому»: первая в порядке табуляции, видна только при фокусе
+    var main = document.getElementById('app');
+    if (main) {
+      main.setAttribute('tabindex', '-1');
+      document.body.insertBefore(App.el('a', { class: 'skip-link', href: '#app', text: 'Перейти к содержимому',
+        onclick: function (e) { e.preventDefault(); main.focus(); } }), document.body.firstChild);
+    }
     var banners = document.getElementById('banner');
     var root = document.getElementById('app');
     root.innerHTML = '';
