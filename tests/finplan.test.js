@@ -90,7 +90,11 @@ var old=JSON.parse(dump).data; delete old.finplan; Store.importJSON(JSON.stringi
 var ach=DATA.achievements.filter(function(a){return a.id==='finplan'})[0];
 ok(ach&&ach.metric==='finplan'&&ach.target===1&&Adaptive.METRICS.finplan,'achievement + metric exist');
 Store.reset(); ok(Adaptive.METRICS.finplan()===0,'metric 0 for new');
-Store.setFinplan({reached:4}); ok(Adaptive.METRICS.finplan()===0,'metric 0 at step 4');
-Store.setFinplan({reached:5}); ok(Adaptive.METRICS.finplan()===1,'metric 1 at step 5');
-ok(Adaptive.checkAchievements().some(function(a){return a.id==='finplan'}),'achievement unlocked at step 5');
+Store.setFinplan({reached:5,cushionSet:true}); ok(Adaptive.METRICS.finplan()===0&&!Adaptive.checkAchievements().some(function(a){return a.id==='finplan'}),'empty budget + step 5 -> no achievement');
+Store.setBudget({income:[{id:'i',amount:50000}],expenses:[]});
+Store.setFinplan({reached:4,cushionSet:true}); ok(Adaptive.METRICS.finplan()===0,'metric 0 at step 4');
+Store.setFinplan({reached:5}); ok(Adaptive.METRICS.finplan()===0,'cushion not specified -> 0');
+Store.setFinplan({reached:5,cushionSet:true}); ok(Adaptive.METRICS.finplan()===1,'income + cushion + step 5 -> 1');
+ok(Adaptive.checkAchievements().some(function(a){return a.id==='finplan'}),'achievement unlocked honestly');
+Store.setFinplan({cushionSet:'yes'}); ok(Store.finplan().cushionSet===false,'cushionSet must be boolean');
 `,ctx);

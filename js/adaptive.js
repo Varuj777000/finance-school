@@ -258,7 +258,11 @@
     },
     logicSolved: function () { return A.logicProgress().solved; },
     goalWeeks: function () { return A.goalWeeksMet(); },
-    finplan: function () { return Store.finplan().reached >= Rules.finplan.steps ? 1 : 0; },
+    // честно: дошёл до итога по шагам, в бюджете есть доход, в шаге 2 подушка указана (число или «нет подушки»)
+    finplan: function () {
+      var p = Store.finplan(), income = Store.budget().income.reduce(function (a, l) { return a + (+l.amount || 0); }, 0);
+      return p.reached >= Rules.finplan.steps && p.cushionSet && income > 0 ? 1 : 0;
+    },
     exams: function () { return DATA.blocks.filter(function (b) { return Store.exam(b.id).passed; }).length; }
   };
 
