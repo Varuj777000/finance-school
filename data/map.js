@@ -4,6 +4,11 @@
 window.DATA = window.DATA || {};
 
 DATA.topicLinks = [
+  // проценты → числа и графики
+  ['pct-of-num', 'numbers-ratio'],        // пропорция — основа расчёта процента от числа
+  ['pct-share', 'numbers-charts'],        // доли в круговой диаграмме — это проценты
+  ['numbers-average', 'think-ev'],        // ожидаемое значение — взвешенное среднее
+  ['numbers-charts', 'think-reports'],    // отчёты читают как таблицы и диаграммы
   // проценты → деньги
   ['pct-change', 'money-inflation'],      // инфляция — это рост цен на %
   ['pct-chain', 'money-inflation'],       // цены растут год за годом, изменения перемножаются

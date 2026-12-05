@@ -21,7 +21,7 @@ data/
   achievements.js         # DATA.achievements / achievementGroups — достижения (см. раздел внизу)
   dsl.js                  # DATA.mk.group(...) — помощник для компактной записи задач
   blocks.js               # DATA.blocks, DATA.modules, DATA.topics
-  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, money.js, protect.js, excel.js, thinking.js, invest.js, business.js, life.js)
+  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, numbers.js, money.js, protect.js, excel.js, thinking.js, invest.js, business.js, life.js)
   exercises/<модуль>.js   # DATA.exercises.push(...)
   exercises/logic.js      # DATA.logic.push(...)  — раздел «Логика»
 js/
@@ -81,7 +81,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра), `glossary`.
+- Наборы: `numbers`, `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра), `glossary`.
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
@@ -114,6 +114,12 @@ js/
 - 3 урока `protect-1…3` по 10 заданий: мошенники и пирамиды (`protect-scams`), подушка безопасности (`protect-cushion`), выход из долгов (`protect-debt`; задание `pr3-10` — кейс). Данные: `data/lessons/protect.js`, `data/exercises/protect.js`, варианты: `data/generators-protect.js` (19 шаблонов).
 - Модуль стоит между «Деньгами» и Excel и открывается вместе с блоком, поэтому уроки не должны требовать знаний из `money-*`: всё нужное объясняется в них самих. Блок `thinking` теперь требует и эти 3 урока.
 - Ориентиры (подушка 3–6 месяцев, нагрузка 30–40% дохода) — **учебные, без привязки к стране**, так и подаются в уроках. Законы, названия банков и реальные сервисы не упоминаем.
+
+## Модуль «Числа и графики» (`numbers`, блок `base`, после `percent`)
+- 3 урока `numbers-1…3` по 10 заданий: пропорции и масштаб (`numbers-ratio`), среднее, медиана, мода (`numbers-average`), чтение графиков (`numbers-charts`; `nm3-10` — кейс «Реклама с графиком»). Данные: `data/lessons/numbers.js`, `data/exercises/numbers.js` (префиксы `nm1/nm2/nm3`), варианты: `data/generators-numbers.js` (7 + 8 + 8 = 23 шаблона). Во всех разделах есть `check`; в словаре 9 терминов (`Rules.glossary.maxTerms` поднят до 100); связи — в `data/map.js`.
+- Графики и диаграммы описаны словами и числами, без картинок. Числа учебные, без привязки к стране.
+- **«Липкая» блокировка:** новые уроки базы уменьшают `pct` блока `base` у тех, кто уже прошёл `percent`. Поэтому `Adaptive.blockUnlocked` считает блок открытым, если он «начат» (`Adaptive.blockStarted`: в нём есть пройденный урок или ответы по его темам), независимо от `pct` предыдущего блока. Так добавление уроков в любой блок не закрывает ученику то, что он уже открыл.
+- Тест: `tests/numbers.test.js` (ответы независимым кодом, генераторы, липкое правило).
 
 ## Модуль «Основы инвестиций» (`invest`, блок `spec`)
 - 4 урока `invest-1…4` по 10 заданий: акции и облигации (`invest-assets`), фонды и комиссии (`invest-fees`), диверсификация (`invest-diversify`), доходность облигации и реклама (`invest-yield`; `inv4-10` — кейс). Данные: `data/lessons/invest.js`, `data/exercises/invest.js`, варианты: `data/generators-invest.js` (19 шаблонов).
@@ -251,7 +257,7 @@ js/
 - **Главная:** первый экран (серия, кольцо общего прогресса, три факта), «План на сегодня», быстрые ссылки `.quick`, «Задача дня» (при открытии страницы без автофокуса: `Exercises.render(..., {autofocus: false})`), маршрут; первый открытый непройденный урок помечен `.lesson-item.next` («▶ ты здесь»).
 
 ## Словарь терминов (`glossary.html`, `data/glossary.js`, `js/glossary.js`, `Rules.glossary`)
-- **Данные:** `DATA.glossary = [{id, term, def, aliases, lessonId}]` — 79 терминов (допустимо `Rules.glossary.minTerms…maxTerms`). `def` — 1–2 простых предложения, без привязки к стране и реальных компаний. `aliases` — формы слова (падежи) и синонимы: по ним идут поиск и подсветка. `lessonId` — урок, где термин объясняется.
+- **Данные:** `DATA.glossary = [{id, term, def, aliases, lessonId}]` — 88 терминов (допустимо `Rules.glossary.minTerms…maxTerms`). `def` — 1–2 простых предложения, без привязки к стране и реальных компаний. `aliases` — формы слова (падежи) и синонимы: по ним идут поиск и подсветка. `lessonId` — урок, где термин объясняется.
 - **Валидатор** (`checkGlossary`): уникальные id, непустые `term`/`def`, существующий урок, формы (термин + синонимы, без регистра и «ё») не повторяются между терминами, число терминов в границах `Rules.glossary`.
 - **Страница** (`page-glossary.js`, подсвечивает в меню «Прогресс»): поиск по термину и синонимам (`Glossary.search`), алфавитный список, «Открыть урок», якорь `glossary.html#id`. Ссылки «📖 Словарь» — в быстрых ссылках главной и в шапке урока.
 - **Подсветка в уроке** (`Glossary.mark`, вызывается из `page-lesson.js`): в `.prose` и `.example` раздела первое вхождение каждого термина (целое слово, длинная форма раньше короткой; код, ссылки и кнопки не трогаются) оборачивается в `<button class="term">`; клик показывает карточку `Glossary.attach` (закрытие — Esc, клик вне, повторный клик; `aria-expanded`). Определения вставляются через `textContent`. Форма короче `Rules.glossary.minFormLen` не подсвечивается.

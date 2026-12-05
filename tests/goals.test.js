@@ -74,7 +74,7 @@ Store.setSetting('weekGoalDays',3); setDay(2026,11,4); ok(Adaptive.checkAchievem
 Store.reset(); setDay(2026,11,4);
 Store.completeLesson('percent-1',100,true); ok(Adaptive.METRICS.lessons()===1&&Adaptive.METRICS.lessonsPerfect()===1,'lessons / perfect');
 Store.completeLesson('percent-2',80,true); ok(Adaptive.METRICS.lessons()===2&&Adaptive.METRICS.lessonsPerfect()===1,'80% lesson is not perfect');
-DATA.lessons.filter(function(l){return l.moduleId==='percent'}).forEach(function(l){Store.completeLesson(l.id,100,true)}); ok(Adaptive.METRICS.blocks()===1,'first block complete -> blocks=1');
+DATA.lessons.filter(function(l){return l.moduleId==='percent'||l.moduleId==='numbers'}).forEach(function(l){Store.completeLesson(l.id,100,true)}); ok(Adaptive.METRICS.blocks()===1,'first block complete -> blocks=1');
 var raw=JSON.parse(Store.exportJSON()).data; raw.topics['pct-share']={attempts:12,correct:12,wrong:0,priority:0,recent:[1,1,1,1,1,1],lastAt:Date.now(),review:{step:3,due:'2026-12-01'}}; Store.importJSON(JSON.stringify(raw));
 ok(Adaptive.METRICS.mastered()===1&&Adaptive.METRICS.reviewStrong()===1,'mastered 1, reviewStrong 1 (step 3)');
 var lg=DATA.logic[0]; rec('lgx',true); Store.recordAnswer({exId:lg.id,topicId:lg.topic,correct:true}); ok(Adaptive.METRICS.logicSolved()===1,'logicSolved');
