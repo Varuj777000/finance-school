@@ -60,7 +60,7 @@ pages.forEach(function (p) {
 });
 
 // ни один дополнительный модуль не стоит раньше ядра, а calculators/map/budget/bank только там, где описано
-var only = { 'js/calculators.js': ['lesson.html'], 'js/map.js': ['progress.html'], 'js/budget.js': ['budget.html'], 'js/bank.js': ['bank.html'] };
+var only = { 'js/calculators.js': ['lesson.html'], 'js/map.js': ['progress.html'], 'js/budget.js': ['budget.html', 'finplan.html'], 'js/bank.js': ['bank.html'], 'js/finplan.js': ['finplan.html'] };
 Object.keys(only).forEach(function (f) {
   var on = pages.filter(function (p) { return srcs[p].indexOf(f) >= 0; });
   ok(on.join() === only[f].join(), f + ' подключён только в ' + only[f].join(', ') + (on.join() === only[f].join() ? '' : ' (сейчас: ' + on.join(', ') + ')'));

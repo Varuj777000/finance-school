@@ -158,6 +158,7 @@ App.init('progress', function (root) {
     return card;
   }
   root.appendChild(goalsCard());
+  root.appendChild(el('p', { class: 'muted' }, [el('a', { href: 'finplan.html', text: '🧭 Мой финансовый план — итоговый проект →' })]));
 
   // ---------- график: ответы за последние дни ----------
   function chart() {

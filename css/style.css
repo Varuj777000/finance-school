@@ -795,3 +795,19 @@ button.term:focus-visible { outline: 3px solid var(--primary); outline-offset: 2
 .gl-item p { margin: 0 0 8px; }
 .gl-item.hit { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
 @media (max-width: 600px) { .gl-item { padding: 14px; } .crumbs .crumb-glossary { font-size: .85rem; } }
+
+/* Мой финансовый план */
+.fp-tabs .tab { border: 0; font-family: inherit; cursor: pointer; background: transparent; }
+.fp-tabs .tab.active { background: var(--primary-strong); }
+.fp-debt { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) 36px; }
+.fp-nav { margin-top: 4px; }
+@media (max-width: 720px) { .fp-debt { grid-template-columns: 1fr 1fr; } .fp-debt input:first-child { grid-column: 1 / -1; } }
+@media print {
+  .site-header, #banner, .toast-box, .fp-tabs, .fp-nav, .fp-actions, #app > h1, #app > p { display: none !important; }
+  body, body::before { background: #fff !important; color: #000 !important; }
+  body::before { display: none !important; }
+  .fp-report, .fp-report * { color: #000 !important; background: #fff !important; box-shadow: none !important; border-color: #000 !important; text-shadow: none !important; animation: none !important; }
+  .fp-report { border: 1px solid #000 !important; padding: 0 !important; }
+  .fp-report .tiles { grid-template-columns: repeat(3, 1fr); }
+  .fp-report .tile { border: 1px solid #000; break-inside: avoid; }
+}

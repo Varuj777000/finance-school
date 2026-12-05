@@ -48,9 +48,17 @@
     return { total: lessons.length, done: done, pct: lessons.length ? Math.round(done / lessons.length * 100) : 0 };
   };
 
+  // Блок «начат»: в нём есть пройденный урок или ответы по его темам
+  A.blockStarted = function (blockId) {
+    if (A.lessonsOfBlock(blockId).some(function (l) { return Store.lesson(l.id).done; })) return true;
+    return (DATA.topics || []).some(function (t) { return t.blockId === blockId && Store.topic(t.id).attempts > 0; });
+  };
+
+  // «Липкое» правило: открытый однажды блок не закрывается, даже если в предыдущем появились новые уроки
   A.blockUnlocked = function (blockId) {
     var idx = DATA.blocks.indexOf(A.block(blockId));
     if (idx <= 0) return idx === 0;
+    if (A.blockStarted(blockId)) return true;
     var prev = DATA.blocks[idx - 1];
     var s = A.blockStats(prev.id);
     return s.total > 0 && s.pct >= Rules.blockUnlockPercent && A.blockUnlocked(prev.id);
@@ -258,6 +266,11 @@
     },
     logicSolved: function () { return A.logicProgress().solved; },
     goalWeeks: function () { return A.goalWeeksMet(); },
+    // честно: дошёл до итога по шагам, в бюджете есть доход, в шаге 2 подушка указана (число или «нет подушки»)
+    finplan: function () {
+      var p = Store.finplan(), income = Store.budget().income.reduce(function (a, l) { return a + (+l.amount || 0); }, 0);
+      return p.reached >= Rules.finplan.steps && p.cushionSet && income > 0 ? 1 : 0;
+    },
     exams: function () { return DATA.blocks.filter(function (b) { return Store.exam(b.id).passed; }).length; }
   };
 

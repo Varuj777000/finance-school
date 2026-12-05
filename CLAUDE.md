@@ -21,7 +21,7 @@ data/
   achievements.js         # DATA.achievements / achievementGroups — достижения (см. раздел внизу)
   dsl.js                  # DATA.mk.group(...) — помощник для компактной записи задач
   blocks.js               # DATA.blocks, DATA.modules, DATA.topics
-  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, money.js, protect.js, excel.js, thinking.js, invest.js, business.js, life.js)
+  lessons/<модуль>.js     # DATA.lessons.push({...})   (сейчас: percent.js, numbers.js, money.js, protect.js, excel.js, thinking.js, invest.js, business.js, life.js)
   exercises/<модуль>.js   # DATA.exercises.push(...)
   exercises/logic.js      # DATA.logic.push(...)  — раздел «Логика»
 js/
@@ -81,7 +81,7 @@ js/
 ## Тесты (`tests/`)
 - Запуск всех наборов: `node tests/run.js` (нужен только Node, без npm); код выхода 1, если что-то не прошло. Один набор: `node tests/bank.test.js`.
 - `*.test.js` загружают скрипты из `practice.html` в `vm` с поддельным `localStorage`. Проверки печатают `OK` / `FAIL` и код выхода не меняют, итог считает `run.js` по выводу. Новый набор — файл `tests/<имя>.test.js`, `run.js` найдёт его сам.
-- Наборы: `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра), `glossary`.
+- Наборы: `numbers`, `generators`, `notebook`, `solve-first`, `review`, `plan`, `hints`, `hints-leak`, `week`, `map`, `goals`, `budget`, `bank`, `protect`, `invest`, `variants`, `exam`, `life`, `storage` (очистка данных, старые сохранения, экспорт/импорт, серия дней), `pages` (одинаковые списки скриптов во всех HTML, порядок ядра), `glossary`.
 - В `generators.test.js` часть вывода — образцы задач для чтения глазами; автоматически проверяются только `Validate.run()` и стресс-прогон шаблонов.
 
 ## Стиль кода
@@ -114,6 +114,12 @@ js/
 - 3 урока `protect-1…3` по 10 заданий: мошенники и пирамиды (`protect-scams`), подушка безопасности (`protect-cushion`), выход из долгов (`protect-debt`; задание `pr3-10` — кейс). Данные: `data/lessons/protect.js`, `data/exercises/protect.js`, варианты: `data/generators-protect.js` (19 шаблонов).
 - Модуль стоит между «Деньгами» и Excel и открывается вместе с блоком, поэтому уроки не должны требовать знаний из `money-*`: всё нужное объясняется в них самих. Блок `thinking` теперь требует и эти 3 урока.
 - Ориентиры (подушка 3–6 месяцев, нагрузка 30–40% дохода) — **учебные, без привязки к стране**, так и подаются в уроках. Законы, названия банков и реальные сервисы не упоминаем.
+
+## Модуль «Числа и графики» (`numbers`, блок `base`, после `percent`)
+- 3 урока `numbers-1…3` по 10 заданий: пропорции и масштаб (`numbers-ratio`), среднее, медиана, мода (`numbers-average`), чтение графиков (`numbers-charts`; `nm3-10` — кейс «Реклама с графиком»). Данные: `data/lessons/numbers.js`, `data/exercises/numbers.js` (префиксы `nm1/nm2/nm3`), варианты: `data/generators-numbers.js` (7 + 8 + 8 = 23 шаблона). Во всех разделах есть `check`; в словаре 9 терминов (`Rules.glossary.maxTerms` поднят до 100); связи — в `data/map.js`.
+- Графики и диаграммы описаны словами и числами, без картинок. Числа учебные, без привязки к стране.
+- **«Липкая» блокировка:** новые уроки базы уменьшают `pct` блока `base` у тех, кто уже прошёл `percent`. Поэтому `Adaptive.blockUnlocked` считает блок открытым, если он «начат» (`Adaptive.blockStarted`: в нём есть пройденный урок или ответы по его темам), независимо от `pct` предыдущего блока. Так добавление уроков в любой блок не закрывает ученику то, что он уже открыл.
+- Тест: `tests/numbers.test.js` (ответы независимым кодом, генераторы, липкое правило).
 
 ## Модуль «Основы инвестиций» (`invest`, блок `spec`)
 - 4 урока `invest-1…4` по 10 заданий: акции и облигации (`invest-assets`), фонды и комиссии (`invest-fees`), диверсификация (`invest-diversify`), доходность облигации и реклама (`invest-yield`; `inv4-10` — кейс). Данные: `data/lessons/invest.js`, `data/exercises/invest.js`, варианты: `data/generators-invest.js` (19 шаблонов).
@@ -251,7 +257,7 @@ js/
 - **Главная:** первый экран (серия, кольцо общего прогресса, три факта), «План на сегодня», быстрые ссылки `.quick`, «Задача дня» (при открытии страницы без автофокуса: `Exercises.render(..., {autofocus: false})`), маршрут; первый открытый непройденный урок помечен `.lesson-item.next` («▶ ты здесь»).
 
 ## Словарь терминов (`glossary.html`, `data/glossary.js`, `js/glossary.js`, `Rules.glossary`)
-- **Данные:** `DATA.glossary = [{id, term, def, aliases, lessonId}]` — 79 терминов (допустимо `Rules.glossary.minTerms…maxTerms`). `def` — 1–2 простых предложения, без привязки к стране и реальных компаний. `aliases` — формы слова (падежи) и синонимы: по ним идут поиск и подсветка. `lessonId` — урок, где термин объясняется.
+- **Данные:** `DATA.glossary = [{id, term, def, aliases, lessonId}]` — 88 терминов (допустимо `Rules.glossary.minTerms…maxTerms`). `def` — 1–2 простых предложения, без привязки к стране и реальных компаний. `aliases` — формы слова (падежи) и синонимы: по ним идут поиск и подсветка. `lessonId` — урок, где термин объясняется.
 - **Валидатор** (`checkGlossary`): уникальные id, непустые `term`/`def`, существующий урок, формы (термин + синонимы, без регистра и «ё») не повторяются между терминами, число терминов в границах `Rules.glossary`.
 - **Страница** (`page-glossary.js`, подсвечивает в меню «Прогресс»): поиск по термину и синонимам (`Glossary.search`), алфавитный список, «Открыть урок», якорь `glossary.html#id`. Ссылки «📖 Словарь» — в быстрых ссылках главной и в шапке урока.
 - **Подсветка в уроке** (`Glossary.mark`, вызывается из `page-lesson.js`): в `.prose` и `.example` раздела первое вхождение каждого термина (целое слово, длинная форма раньше короткой; код, ссылки и кнопки не трогаются) оборачивается в `<button class="term">`; клик показывает карточку `Glossary.attach` (закрытие — Esc, клик вне, повторный клик; `aria-expanded`). Определения вставляются через `textContent`. Форма короче `Rules.glossary.minFormLen` не подсвечивается.
@@ -277,3 +283,10 @@ js/
 - Ситуации и числа **учебные, без реальных компаний и исследований**. Погрешность опроса ≈ 100 ÷ √n п.п. и регрессия к среднему (отклонение ≈ r × прошлое) подаются как учебные приближения. В блоке `thinking` модуль идёт после `thinking`; связи карты: `think-biases → data-sample`, `pct-share → data-sample`, `think-ev → data-decide`, `pct-points → data-decide`.
 - В словарь добавлено 7 терминов (выборка, самоотбор, корреляция, скрытый фактор, обратная причинность, регрессия к среднему, абсолютный риск); `Rules.glossary.maxTerms` поднят до 100.
 - Тест `tests/data-module.test.js`: независимый пересчёт числовых ответов и формул шаблонов, стресс-прогон шаблонов, `Validate.run()`.
+
+## Мой финансовый план (`finplan.html`, `js/finplan.js`, `js/page-finplan.js`, `Rules.finplan`)
+- **Что это:** итоговый проект, мастер из 5 шагов (вкладки): доходы и расходы (итоги из `Store.budget()`, ссылка «Изменить в бюджете») → подушка → долги → цель (из бюджета, `Budget.monthsToGoal`) → итоговый отчёт с кнопкой «🖨 Распечатать» (`window.print`, `@media print` в `style.css`: без шапки и вкладок, чёрно-белый). Подсвечивает в меню «Бюджет»; ссылки — внизу `budget.html` и на «Прогрессе». Скрипты как у `budget.html` + `finplan.js` (только здесь; `budget.js` теперь и в `finplan.html`).
+- **Хранение:** `Store.finplan()` (копия) / `Store.setFinplan(o)` (через `sanitizeFinplan`): `{debts:[{id,name,balance,rate,payment}], cushionSaved, cushionMonths, extra, strategy:'avalanche'|'snowball', reached}`. `reached` — самый дальний открытый шаг (1…`Rules.finplan.steps`); входит в экспорт/импорт/`reset`, `version` не повышали.
+- **Расчёты** (`FinPlan`, чистые функции): `cushion` (цель = месяцы × траты без накоплений, срок по реальным накоплениям бюджета, без процентов), `debtLoad` (платежи ÷ доход; уровень `ok / mid / high` по `Rules.finplan.debtLoadOk/High`), `payoff(debts, extra, strategy)` — помесячная симуляция: проценты ставка/12, минимальные платежи, постоянный общий платёж (платежи + `extra`), освободившееся идёт на приоритетный долг (лавина — ставка по убыванию, снежный ком — остаток по возрастанию); возвращает `{months, interest, paid, order}` или `null` (не гасится за `maxMonths`), `compare`, `insights` (нейтральные выводы, без советов куда вкладывать).
+- **Достижение** `finplan` («Составил финансовый план»): метрика `finplan` = `reached >= Rules.finplan.steps`.
+- Ориентиры (подушка 3–6 мес., нагрузка 30–40%) — учебные, без привязки к стране. Тесты: `tests/finplan.test.js` (лавина/снежный ком сверены с независимой симуляцией, sanitize, экспорт/импорт, метрика).

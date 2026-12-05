@@ -17,6 +17,7 @@
       puzzle: {},      // 'YYYY-MM-DD' -> {offset} («Задача дня» на главной: сколько раз нажали «Следующая»)
       notebook: {},    // «Тетрадь ошибок»: id задачи -> {topicId, firstAt, lastAt, wrong, streak, q, mine, right, dk}
       budget: emptyBudget(), // «Мой бюджет»: {income:[{id,name,amount}], expenses:[{id,name,cat,amount}], goal:{name,target,saved,monthly,rate,inflation}}
+      finplan: emptyFinplan(), // «Мой финансовый план»: {debts:[{id,name,balance,rate,payment}], cushionSaved, cushionMonths, extra, strategy, reached}
       achievements: {},// id достижения -> 'YYYY-MM-DD' (когда получено; остаётся навсегда)
       counts: { unaided: 0, variants: 0, run: 0, runBest: 0 }, // новые верные без подсказок, из них «новые варианты», серия подряд, лучшая серия
       placement: null, // входная диагностика: {date, known:[id уроков, отмеченных пройденными]}
@@ -64,6 +65,32 @@
       if (typeof g.rate === 'number' && isFinite(g.rate)) out.goal.rate = Math.round(Math.min(Math.max(g.rate, 0), R.maxRate) * 100) / 100;
       if (typeof g.inflation === 'number' && isFinite(g.inflation)) out.goal.inflation = Math.round(Math.min(Math.max(g.inflation, 0), R.maxRate) * 100) / 100;
     }
+    return out;
+  }
+
+  // ---------- «Мой финансовый план» ----------
+  function emptyFinplan() {
+    return { debts: [], cushionSaved: 0, cushionMonths: Rules.finplan.cushionMonths.def, extra: 0, strategy: 'avalanche', reached: 0, cushionSet: false };
+  }
+  function sanitizeFinplan(raw) {
+    var out = emptyFinplan(), R = Rules.finplan, seen = {};
+    if (!isObj(raw)) return out;
+    if (Array.isArray(raw.debts)) raw.debts.slice(0, R.maxDebts).forEach(function (d, i) {
+      if (!isObj(d)) return;
+      var id = typeof d.id === 'string' && /^[\w-]{1,24}$/.test(d.id) && !seen[d.id] ? d.id : 'd' + i + Math.random().toString(36).slice(2, 6);
+      seen[id] = true;
+      var rate = +d.rate;
+      out.debts.push({ id: id, name: typeof d.name === 'string' ? d.name.slice(0, R.nameMax) : '', balance: money(d.balance, R.maxAmount),
+        rate: isFinite(rate) && rate > 0 ? Math.round(Math.min(rate, R.maxRate) * 100) / 100 : 0, payment: money(d.payment, R.maxAmount) });
+    });
+    out.cushionSaved = money(raw.cushionSaved, R.maxAmount);
+    out.extra = money(raw.extra, R.maxAmount);
+    var m = Math.round(+raw.cushionMonths);
+    if (isFinite(m)) out.cushionMonths = Math.min(Math.max(m, R.cushionMonths.min), R.cushionMonths.max);
+    if (R.strategies.some(function (x) { return x.id === raw.strategy; })) out.strategy = raw.strategy;
+    out.cushionSet = raw.cushionSet === true;
+    var r = Math.floor(+raw.reached);
+    out.reached = isFinite(r) ? Math.min(Math.max(r, 0), R.steps) : 0;
     return out;
   }
 
@@ -125,6 +152,7 @@
     });
     // достижения: только {id: 'YYYY-MM-DD'}; счётчики — неотрицательные числа
     s.budget = sanitizeBudget(raw.budget);
+    s.finplan = sanitizeFinplan(raw.finplan);
     s.achievements = {};
     if (isObj(raw.achievements)) Object.keys(raw.achievements).forEach(function (id) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(raw.achievements[id]))) s.achievements[id] = raw.achievements[id];
@@ -290,6 +318,10 @@
   // «Мой бюджет»: чтение копией, запись — только через очистку (сумма ≥ 0, известные категории, ограниченные списки)
   Store.budget = function () { return JSON.parse(JSON.stringify(ensure().budget)); };
   Store.setBudget = function (b) { ensure().budget = sanitizeBudget(b); save(); };
+
+  // «Мой финансовый план»: чтение копией, запись — через очистку
+  Store.finplan = function () { return JSON.parse(JSON.stringify(ensure().finplan)); };
+  Store.setFinplan = function (o) { ensure().finplan = sanitizeFinplan(o); save(); };
 
   Store.achievements = function () { return JSON.parse(JSON.stringify(ensure().achievements)); };
   Store.counts = function () { return JSON.parse(JSON.stringify(ensure().counts)); };
