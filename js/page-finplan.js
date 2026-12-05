@@ -4,7 +4,7 @@ App.init('budget', function (root) {
   var el = App.el, R = Rules.finplan, M = Budget, F = FinPlan, uid = 0;
   var B = Store.budget(), P = Store.finplan();
   var hashStep = parseInt((location.hash || '').replace('#step', ''), 10);
-  var step = Math.min(Math.max(hashStep || Math.max(1, Math.min(P.reached + 1, R.steps)), 1), R.steps);
+  var step = Math.min(Math.max(hashStep || Math.max(1, Math.min(P.reached + 1, R.steps)), 1), Math.min(P.reached + 1, R.steps));
 
   var TITLES = ['Доходы и расходы', 'Подушка', 'Долги', 'Цель', 'Итог'];
   var body = el('div'), tabs = el('div', { class: 'tabs fp-tabs', role: 'tablist' });
@@ -26,7 +26,7 @@ App.init('budget', function (root) {
       var v = parse(inp.value);
       if (isNaN(v)) { inp.classList.add('bad'); inp.title = 'Введи число не меньше нуля'; return; }
       inp.classList.remove('bad'); inp.title = '';
-      onSet(v); save(); draw();
+      onSet(v); P.cushionSet = P.cushionSet || label.indexOf('отложено') >= 0; save(); draw();
     });
     return el('label', { class: 'bd-field' }, [el('span', { text: label }), inp, hint ? el('small', { class: 'muted', text: hint }) : null]);
   }
@@ -60,6 +60,8 @@ App.init('budget', function (root) {
       ]),
       el('div', { class: 'tiles' }, [tile('траты в месяц', M.money(c.monthlySpend)), tile('цель подушки', M.money(c.target)), tile('не хватает', M.money(c.left)),
         tile('накопления в месяц', M.money(c.monthly)), tile('до цели', when)]),
+      P.cushionSet ? null : el('p', {}, [el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'У меня пока нет подушки (0)', onclick: function () { P.cushionSaved = 0; P.cushionSet = true; save(); draw(); } })]),
+      P.cushionSet ? null : el('p', { class: 'muted small', text: 'Укажи, сколько отложено, или подтверди, что подушки нет: без этого дальше не пустим.' }),
       el('p', { class: 'muted small', text: 'Срок считаем по накоплениям из бюджета, без процентов.' })
     ]);
   }
@@ -141,6 +143,9 @@ App.init('budget', function (root) {
   function stepReport() {
     var t = M.totals(B), c = F.cushion(B, P), dl = F.debtLoad(P.debts, t.income), card = el('section', { class: 'card fade-in fp-report', id: 'fp-report' });
     card.appendChild(el('h2', { text: '5. Мой финансовый план' }));
+    if (!(t.income > 0)) {
+      card.appendChild(el('p', { class: 'banner banner-warn', role: 'status' }, ['Сначала заполни бюджет: без доходов отчёт пустой. ', el('a', { href: 'budget.html', text: 'Открыть бюджет' })]));
+    }
     card.appendChild(el('p', { class: 'muted small', text: 'Отчёт на ' + Store.dateKey() + '. Суммы — за месяц, ориентиры учебные, без привязки к стране.' }));
     card.appendChild(el('div', { class: 'tiles' }, [tile('доход', M.money(t.income)), tile('траты', M.money(t.spent)), tile('накопления', M.money(t.savings)),
       tile('подушка: есть / цель', M.money(c.saved) + ' / ' + M.money(c.target)), tile('долги, остаток', M.money(dl.balance)),
@@ -157,15 +162,18 @@ App.init('budget', function (root) {
 
   // ---------- каркас ----------
   var STEPS = [stepBudget, stepCushion, stepDebts, stepGoal, stepReport];
+  // нельзя перепрыгнуть: открыт шаг не дальше следующего за уже пройденным; из шага 2 вперёд — только с указанной подушкой
   function go(n) {
-    step = Math.min(Math.max(n, 1), R.steps);
+    n = Math.min(Math.max(n, 1), R.steps);
+    if (n > step && n > P.reached + 1) n = P.reached + 1;
+    if (n > 2 && !P.cushionSet) n = 2;
+    step = n;
     if (history.replaceState) history.replaceState(null, '', '#step' + step);
     draw();
     window.scrollTo(0, 0);
   }
   function draw() {
-    if (step >= R.steps && P.reached < R.steps) { P.reached = R.steps; save(); if (App.announce) App.announce(); }
-    else if (step > P.reached && step < R.steps) { P.reached = step; save(); }
+    if (step > P.reached) { P.reached = step; save(); if (step >= R.steps && App.announce) App.announce(); }
     tabs.innerHTML = '';
     TITLES.forEach(function (title, i) {
       tabs.appendChild(el('button', { type: 'button', class: 'tab' + (step === i + 1 ? ' active' : ''), role: 'tab', 'aria-selected': step === i + 1 ? 'true' : 'false',

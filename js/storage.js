@@ -70,7 +70,7 @@
 
   // ---------- «Мой финансовый план» ----------
   function emptyFinplan() {
-    return { debts: [], cushionSaved: 0, cushionMonths: Rules.finplan.cushionMonths.def, extra: 0, strategy: 'avalanche', reached: 0 };
+    return { debts: [], cushionSaved: 0, cushionMonths: Rules.finplan.cushionMonths.def, extra: 0, strategy: 'avalanche', reached: 0, cushionSet: false };
   }
   function sanitizeFinplan(raw) {
     var out = emptyFinplan(), R = Rules.finplan, seen = {};
@@ -88,6 +88,7 @@
     var m = Math.round(+raw.cushionMonths);
     if (isFinite(m)) out.cushionMonths = Math.min(Math.max(m, R.cushionMonths.min), R.cushionMonths.max);
     if (R.strategies.some(function (x) { return x.id === raw.strategy; })) out.strategy = raw.strategy;
+    out.cushionSet = raw.cushionSet === true;
     var r = Math.floor(+raw.reached);
     out.reached = isFinite(r) ? Math.min(Math.max(r, 0), R.steps) : 0;
     return out;
