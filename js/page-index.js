@@ -31,6 +31,19 @@ App.init('index', function (root) {
   ]);
   root.appendChild(hero);
 
+  // ---------- Приглашение на диагностику (только новичку без ответов) ----------
+  if (Adaptive.placementOffer()) {
+    var offer = el('section', { class: 'card fade-in placement-offer' }, [
+      el('h2', { text: '🧭 Уже что-то знаешь?' }),
+      el('p', { class: 'muted', text: 'Пройди диагностику (≈10 мин): отметим уроки, которые тебе уже знакомы, и начнёшь с нужного места. Ответы в статистику не попадают.' }),
+      el('div', { class: 'cta' }, [
+        el('a', { class: 'btn btn-accent', href: 'practice.html?mode=placement', text: 'Пройти диагностику' }),
+        el('button', { class: 'btn btn-ghost', type: 'button', text: 'Не надо', onclick: function () { Store.setSetting('placementHidden', true); offer.parentNode.removeChild(offer); } })
+      ])
+    ]);
+    root.appendChild(offer);
+  }
+
   // ---------- План на сегодня: шаги дня, время, кнопка «Начать» ----------
   var planBox = el('section', { class: 'plan-card fade-in', 'aria-label': 'План на сегодня' });
   function renderPlan() {
@@ -67,7 +80,8 @@ App.init('index', function (root) {
   root.appendChild(el('nav', { class: 'quick', 'aria-label': 'Быстрые ссылки' }, [
     ['progress.html#week', '📈', 'Сводка недели', 'что выросло и что просело'],
     ['progress.html#map', '🗺', 'Карта знаний', 'как темы связаны между собой'],
-    ['bank.html', '🏦', 'Проверка банка', 'что не пишут в рекламе']
+    ['bank.html', '🏦', 'Проверка банка', 'что не пишут в рекламе'],
+    ['glossary.html', '📖', 'Словарь', 'что значит каждый термин']
   ].map(function (q) {
     return el('a', { class: 'quick-card', href: q[0] }, [
       el('span', { class: 'quick-ico', 'aria-hidden': 'true', text: q[1] }),

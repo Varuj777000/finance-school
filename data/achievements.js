@@ -59,5 +59,8 @@ DATA.achievements = [
   { id: 'logic-100', group: 'logic', icon: '🧩', title: 'Сто головоломок',      desc: 'Реши верно 100 разных задач на логику.',    metric: 'logicSolved', target: 100 },
   { id: 'variant-10',  group: 'logic', icon: '🔄', title: 'Десять новых вариантов',  desc: 'Реши верно без подсказок 10 «новых вариантов» задач.',  metric: 'variants', target: 10 },
   { id: 'variant-50',  group: 'logic', icon: '🔄', title: 'Пятьдесят новых вариантов', desc: 'Реши верно без подсказок 50 «новых вариантов».',      metric: 'variants', target: 50 },
-  { id: 'variant-200', group: 'logic', icon: '🔄', title: 'Двести новых вариантов',  desc: 'Реши верно без подсказок 200 «новых вариантов».',        metric: 'variants', target: 200 }
+  { id: 'variant-200', group: 'logic', icon: '🔄', title: 'Двести новых вариантов',  desc: 'Реши верно без подсказок 200 «новых вариантов».',        metric: 'variants', target: 200 },
+
+  // Итоговый проект
+  { id: 'finplan', group: 'logic', icon: '🧭', title: 'Составил финансовый план', desc: 'Пройди все 5 шагов «Моего финансового плана» до итогового отчёта.', metric: 'finplan', target: 1 }
 ];

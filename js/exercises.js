@@ -1,6 +1,6 @@
 /* Движок упражнений: choice / number / text. Проверка + отрисовка + разбор после ответа. */
 (function () {
-  var Ex = {};
+  var Ex = {}, uid = 0;
 
   // ---------- проверка ----------
   Ex.parseNumber = function (raw) {
@@ -141,7 +141,9 @@
       ex.generated ? el('span', { class: 'chip chip-variant', title: 'Задача собрана заново: новые числа, тот же приём', text: '🔄 Новый вариант' }) : null,
       el('span', { class: 'diff', title: 'Сложность ' + ex.difficulty + ' из 3', text: dots })
     ]));
-    card.appendChild(el('p', { class: 'ex-q', text: ex.question }));
+    var qId = 'exq-' + (++uid);
+    var qNode = el('p', { class: 'ex-q', id: qId, tabindex: '-1', text: ex.question });
+    card.appendChild(qNode);
 
     var error = el('p', { class: 'ex-error', role: 'alert' });
     var feedback = el('div', { class: 'feedback', 'aria-live': 'polite' });
@@ -169,20 +171,31 @@
     }
 
     if (ex.type === 'choice') {
-      var list = el('div', { class: 'opts', role: 'radiogroup' });
+      var list = el('div', { class: 'opts', role: 'radiogroup', 'aria-labelledby': qId });
       ex.options.forEach(function (text, i) {
-        var b = el('button', { type: 'button', class: 'opt', role: 'radio', 'aria-checked': 'false' }, [
+        var b = el('button', { type: 'button', class: 'opt', role: 'radio', 'aria-checked': 'false', tabindex: i === 0 ? '0' : '-1' }, [
           el('span', { class: 'opt-key', text: String.fromCharCode(1040 + i) }),
           el('span', { class: 'opt-text', text: text })
         ]);
-        b.addEventListener('click', function () {
+        function choose() {
           if (answered) return;
           selected = i;
           optBtns.forEach(function (x, j) {
             x.classList.toggle('selected', j === i);
             x.setAttribute('aria-checked', j === i ? 'true' : 'false');
+            x.tabIndex = j === i ? 0 : -1;
           });
           error.textContent = '';
+        }
+        b.addEventListener('click', choose);
+        // стрелки двигают выбор по группе, как у настоящего radiogroup
+        b.addEventListener('keydown', function (e) {
+          var d = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 0);
+          if (!d || answered) return;
+          e.preventDefault();
+          var to = optBtns[(i + d + optBtns.length) % optBtns.length];
+          to.focus();
+          to.click();
         });
         optBtns.push(b);
         list.appendChild(b);
@@ -208,7 +221,7 @@
       card.appendChild(list);
     } else {
       input = el('input', { type: 'text', class: 'input', autocomplete: 'off', inputmode: ex.type === 'number' ? 'decimal' : 'text',
-        placeholder: ex.type === 'number' ? 'Введи число' : 'Введи ответ', 'aria-label': 'Ответ' });
+        placeholder: ex.type === 'number' ? 'Введи число' : 'Введи ответ', 'aria-labelledby': qId });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
       var row = el('div', { class: 'input-row' }, [input, ex.unit ? el('span', { class: 'unit', text: ex.unit }) : null]);
       card.appendChild(row);
@@ -218,8 +231,8 @@
     card.appendChild(el('div', { class: 'ex-actions' }, [checkBtn, skipBtn]));
     card.appendChild(feedback);
     box.appendChild(card);
-    if (input && opts.autofocus !== false) input.focus();
-    if (gateInput && opts.autofocus !== false) gateInput.focus();
+    // новый вопрос: фокус на нём (в числовых задачах сразу в поле, оно подписано вопросом)
+    if (opts.autofocus !== false) (input || gateInput || qNode).focus();
 
     // Показать варианты (запоминаем, что ученик успел написать до этого)
     function reveal() {
@@ -263,7 +276,8 @@
       var head = res.dontKnow ? 'Ничего страшного — разберём вместе' : (res.correct ? 'Верно!' : 'Пока неверно');
       feedback.className = 'feedback fade-in ' + (res.correct ? 'ok' : 'bad');
       if (res.correct) App.confetti(feedback);
-      feedback.appendChild(el('p', { class: 'fb-head' }, [(res.correct ? '✔ ' : (res.dontKnow ? '🤔 ' : '✘ ')) + head]));
+      var headNode = el('p', { class: 'fb-head', tabindex: '-1' }, [(res.correct ? '✔ ' : (res.dontKnow ? '🤔 ' : '✘ ')) + head]);
+      feedback.appendChild(headNode);
       if (!res.correct) {
         feedback.appendChild(el('p', { class: 'fb-answer' }, ['Правильный ответ: ', el('b', { text: Ex.answerText(ex) })]));
       }
@@ -289,8 +303,9 @@
       if (opts.onNext) {
         var next = el('button', { type: 'button', class: 'btn btn-accent', text: opts.nextLabel || 'Дальше →', onclick: opts.onNext });
         feedback.appendChild(next);
-        next.focus();
       }
+      // после «Проверить» фокус на заголовок результата (его читает экранный диктор)
+      headNode.focus();
     }
   };
 

@@ -14,7 +14,7 @@
   --primary-soft: #e7dfff;
   --accent: #10b377;
   --accent-dark: #0a7a52;
-  --accent-strong: #0a8a5c;
+  --accent-strong: #087a51;
   --accent-edge: #066343;
   --accent-soft: #d5f6e6;
   --hot: #ff6b35;
@@ -63,7 +63,7 @@
     --primary-soft: #2b2259;
     --accent: #34d399;
     --accent-dark: #5fe0b0;
-    --accent-strong: #0a8a5c;
+    --accent-strong: #087a51;
     --accent-edge: #055238;
     --accent-soft: #103b2d;
     --hot: #ff8552;
@@ -124,6 +124,11 @@ a { color: var(--primary); }
 .small { font-size: .85rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn:focus-visible, .opt:focus-visible, .nav a:focus-visible, .tab:focus-visible, .input:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; box-shadow: 0 0 0 6px var(--bg); }
+.fb-head:focus, .ex-q:focus, #app:focus { outline: none; }
+.fb-head:focus-visible, .ex-q:focus-visible { outline: 2px dashed var(--primary); outline-offset: 4px; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--primary-strong); color: var(--on-strong); font-weight: 800; text-decoration: none; }
+.skip-link:focus { top: 8px; }
 ::selection { background: var(--primary-soft); color: var(--text); }
 
 /* ---------- шапка ---------- */
@@ -259,7 +264,7 @@ a { color: var(--primary); }
 .hero-facts b { font-size: 1.35rem; min-width: 1.4ch; text-align: right; }
 
 /* быстрые ссылки под планом */
-.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 6px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 6px; }
 .quick-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform .25s var(--spring), border-color .2s, box-shadow .25s; }
 .quick-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow-lg); }
 .quick-ico { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 1.3rem; background: var(--primary-soft); transition: transform .4s var(--spring); }
@@ -309,6 +314,14 @@ a.lesson-item:hover { border-color: var(--primary); transform: translateX(6px); 
 .pairs { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .pairs li { background: var(--surface-2); border-radius: 12px; padding: 8px 12px; font-weight: 800; text-align: center; transition: transform .25s var(--spring), background .2s; }
 .pairs li:hover { transform: scale(1.06); background: var(--primary-soft); }
+/* «Проверь себя» после раздела теории */
+.selfcheck { margin-top: 16px; padding: 14px 18px; border: 2px dashed var(--primary); border-radius: var(--radius-sm); background: var(--primary-soft); }
+.selfcheck h3 { margin: 0 0 6px; }
+.selfcheck-q { font-weight: 700; margin: 0 0 4px; }
+.selfcheck .opts { margin: 10px 0; }
+.selfcheck-res { min-height: 1.4em; font-weight: 600; }
+.selfcheck-res.ok { color: var(--accent-strong); }
+.selfcheck-res.bad { color: var(--danger-strong); }
 .example { background: var(--accent-soft); border-radius: var(--radius-sm); padding: 14px 18px; margin-top: 10px; border-left: 5px solid var(--accent); }
 
 /* ---------- упражнения ---------- */
@@ -764,3 +777,56 @@ select.input { cursor: pointer; }
 .bank-list { margin: 8px 0; padding-left: 20px; display: grid; gap: 6px; font-size: .93rem; }
 .bank-current td { background: var(--primary-soft); font-weight: 800; }
 @media (max-width: 600px) { .bank-out .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .bank-out .tile { padding: 12px; } .bank-out .tile b { font-size: 1rem; } }
+
+/* ---- Словарь терминов ---- */
+.crumbs .crumb-glossary { margin-left: auto; }
+button.term {
+  font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px dotted var(--primary); border-radius: 2px;
+  padding: 0; margin: 0; cursor: help; text-align: inherit;
+}
+button.term:hover, button.term[aria-expanded="true"] { background: var(--primary-soft); }
+button.term:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.term-card {
+  position: absolute; z-index: 60; width: min(320px, calc(100vw - 16px)); padding: 14px 16px; border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); border: 1px solid var(--primary); box-shadow: var(--shadow-lg); animation: fadeUp .2s var(--ease) both;
+}
+.term-card-title { display: block; margin-bottom: 4px; }
+.term-card p { margin: 0 0 8px; font-size: .93rem; line-height: 1.45; }
+.term-card-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .88rem; font-weight: 700; }
+.gl-search .input { max-width: none; font-size: 1rem; }
+.gl-letter { margin: 22px 0 8px; color: var(--primary); }
+.gl-item { padding: 16px 18px; margin-bottom: 10px; scroll-margin-top: 80px; }
+.gl-item h3 { margin: 0 0 4px; }
+.gl-item p { margin: 0 0 8px; }
+.gl-item.hit { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+@media (max-width: 600px) { .gl-item { padding: 14px; } .crumbs .crumb-glossary { font-size: .85rem; } }
+
+/* Мой финансовый план */
+.fp-tabs .tab { border: 0; font-family: inherit; cursor: pointer; background: transparent; }
+.fp-tabs .tab.active { background: var(--primary-strong); }
+.fp-debt { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) 36px; }
+.fp-nav { margin-top: 4px; }
+@media (max-width: 720px) { .fp-debt { grid-template-columns: 1fr 1fr; } .fp-debt input:first-child { grid-column: 1 / -1; } }
+@media print {
+  .site-header, #banner, .toast-box, .fp-tabs, .fp-nav, .fp-actions, #app > h1, #app > p { display: none !important; }
+  body, body::before { background: #fff !important; color: #000 !important; }
+  body::before { display: none !important; }
+  .fp-report, .fp-report * { color: #000 !important; background: #fff !important; box-shadow: none !important; border-color: #000 !important; text-shadow: none !important; animation: none !important; }
+  .fp-report { border: 1px solid #000 !important; padding: 0 !important; }
+  .fp-report .tiles { grid-template-columns: repeat(3, 1fr); }
+  .fp-report .tile { border: 1px solid #000; break-inside: avoid; }
+}
+
+/* Печать конспекта урока: только теория, примеры и «Проверь себя» (ответы скрыты), чёрным по белому */
+.print-btn { margin: 4px 0 10px; }
+@media print {
+  body.page-lesson .site-header, body.page-lesson .nav, body.page-lesson .skip-link, body.page-lesson .crumbs, body.page-lesson .cta,
+  body.page-lesson .print-btn, body.page-lesson .chip-done, body.page-lesson .calc, body.page-lesson [class^="calc"],body.page-lesson .selfcheck-res, body.page-lesson .toast-box,
+  body.page-lesson .ex-box, body.page-lesson .task-head, body.page-lesson .dots, body.page-lesson .term-card { display: none !important; }
+  body.page-lesson, body.page-lesson * { background: #fff !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; opacity: 1 !important; }
+  body.page-lesson { padding: 0 !important; }
+  body.page-lesson .card { border: 1px solid #000 !important; break-inside: avoid; margin-bottom: 10px; }
+  body.page-lesson .selfcheck { border: 1px dashed #000 !important; }
+  body.page-lesson .opt { border: 1px solid #000 !important; }
+  body.page-lesson button.term { border: 0 !important; text-decoration: underline; }
+}

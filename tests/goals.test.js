@@ -3,7 +3,7 @@ const root=process.argv[2]||path.join(__dirname,'..'); const store={};
 const ctx={console,localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]},URLSearchParams};
 ctx.window=ctx;vm.createContext(ctx);
 const html=fs.readFileSync(path.join(root,'progress.html'),'utf8');
-const srcs=[...html.matchAll(/src="([^"]+)"/g)].map(m=>m[1]).filter(s=>s.startsWith('data/')||/rules|sheet-engine|storage|adaptive|validate|js\/exercises/.test(s));
+const srcs=[...html.matchAll(/src="([^"?]+)(?:\?[^"]*)?"/g)].map(m=>m[1]).filter(s=>s.startsWith('data/')||/rules|sheet-engine|storage|adaptive|validate|js\/exercises/.test(s));
 for(const s of srcs) vm.runInContext(fs.readFileSync(path.join(root,s),'utf8'),ctx,{filename:s});
 vm.runInContext(`
 function ok(c,m){console.log((c?'OK  ':'FAIL')+' '+m)}
@@ -74,7 +74,7 @@ Store.setSetting('weekGoalDays',3); setDay(2026,11,4); ok(Adaptive.checkAchievem
 Store.reset(); setDay(2026,11,4);
 Store.completeLesson('percent-1',100,true); ok(Adaptive.METRICS.lessons()===1&&Adaptive.METRICS.lessonsPerfect()===1,'lessons / perfect');
 Store.completeLesson('percent-2',80,true); ok(Adaptive.METRICS.lessons()===2&&Adaptive.METRICS.lessonsPerfect()===1,'80% lesson is not perfect');
-DATA.lessons.filter(function(l){return l.moduleId==='percent'}).forEach(function(l){Store.completeLesson(l.id,100,true)}); ok(Adaptive.METRICS.blocks()===1,'first block complete -> blocks=1');
+DATA.lessons.filter(function(l){return l.moduleId==='percent'||l.moduleId==='numbers'}).forEach(function(l){Store.completeLesson(l.id,100,true)}); ok(Adaptive.METRICS.blocks()===1,'first block complete -> blocks=1');
 var raw=JSON.parse(Store.exportJSON()).data; raw.topics['pct-share']={attempts:12,correct:12,wrong:0,priority:0,recent:[1,1,1,1,1,1],lastAt:Date.now(),review:{step:3,due:'2026-12-01'}}; Store.importJSON(JSON.stringify(raw));
 ok(Adaptive.METRICS.mastered()===1&&Adaptive.METRICS.reviewStrong()===1,'mastered 1, reviewStrong 1 (step 3)');
 var lg=DATA.logic[0]; rec('lgx',true); Store.recordAnswer({exId:lg.id,topicId:lg.topic,correct:true}); ok(Adaptive.METRICS.logicSolved()===1,'logicSolved');

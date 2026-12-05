@@ -48,9 +48,17 @@
     return { total: lessons.length, done: done, pct: lessons.length ? Math.round(done / lessons.length * 100) : 0 };
   };
 
+  // Блок «начат»: в нём есть пройденный урок или ответы по его темам
+  A.blockStarted = function (blockId) {
+    if (A.lessonsOfBlock(blockId).some(function (l) { return Store.lesson(l.id).done; })) return true;
+    return (DATA.topics || []).some(function (t) { return t.blockId === blockId && Store.topic(t.id).attempts > 0; });
+  };
+
+  // «Липкое» правило: открытый однажды блок не закрывается, даже если в предыдущем появились новые уроки
   A.blockUnlocked = function (blockId) {
     var idx = DATA.blocks.indexOf(A.block(blockId));
     if (idx <= 0) return idx === 0;
+    if (A.blockStarted(blockId)) return true;
     var prev = DATA.blocks[idx - 1];
     var s = A.blockStats(prev.id);
     return s.total > 0 && s.pct >= Rules.blockUnlockPercent && A.blockUnlocked(prev.id);
@@ -246,9 +254,10 @@
     cleanRun: function () { return Store.counts().runBest; },
     unaided: function () { return Store.counts().unaided; },
     variants: function () { return Store.counts().variants; },
-    lessons: function () { return (DATA.lessons || []).filter(function (l) { return Store.lesson(l.id).done; }).length; },
-    lessonsPerfect: function () { return (DATA.lessons || []).filter(function (l) { return Store.lesson(l.id).best >= 100; }).length; },
-    blocks: function () { return DATA.blocks.filter(function (b) { var s = A.blockStats(b.id); return s.total > 0 && s.pct >= 100; }).length; },
+    // уроки, отмеченные по диагностике (placed), в достижениях не считаются
+    lessons: function () { return (DATA.lessons || []).filter(function (l) { var s = Store.lesson(l.id); return s.done && !s.placed; }).length; },
+    lessonsPerfect: function () { return (DATA.lessons || []).filter(function (l) { var s = Store.lesson(l.id); return s.best >= 100 && !s.placed; }).length; },
+    blocks: function () { return DATA.blocks.filter(function (b) { var s = A.blockStats(b.id); return s.total > 0 && s.pct >= 100 && A.lessonsOfBlock(b.id).some(function (l) { return !Store.lesson(l.id).placed; }); }).length; },
     mastered: function () { return DATA.topics.filter(function (t) { return A.topicStatus(t.id) === 'mastered'; }).length; },
     notebookCleared: function () { return Store.notebookCleared(); },
     reviewStrong: function () {
@@ -257,6 +266,11 @@
     },
     logicSolved: function () { return A.logicProgress().solved; },
     goalWeeks: function () { return A.goalWeeksMet(); },
+    // честно: дошёл до итога по шагам, в бюджете есть доход, в шаге 2 подушка указана (число или «нет подушки»)
+    finplan: function () {
+      var p = Store.finplan(), income = Store.budget().income.reduce(function (a, l) { return a + (+l.amount || 0); }, 0);
+      return p.reached >= Rules.finplan.steps && p.cushionSet && income > 0 ? 1 : 0;
+    },
     exams: function () { return DATA.blocks.filter(function (b) { return Store.exam(b.id).passed; }).length; }
   };
 
@@ -621,10 +635,23 @@
     return s.total > 0 && s.pct >= Rules.exam.openPercent && A.examTopics(blockId).length > 0;
   };
 
-  // Смешанные задачи по темам блока: темы идут по кругу, по возможности новые варианты. Кейсы и таблицы не входят
+  // Excel-темы блока: из них в экзамен идут задания-таблицы
+  A.examSheetTopics = function (blockId) {
+    return DATA.topics.filter(function (t) { return t.blockId === blockId && t.lessonId && t.tool === 'excel'; });
+  };
+
+  // Смешанные задачи по темам блока: темы идут по кругу, по возможности новые варианты. Кейсы не входят.
+  // Если в блоке есть Excel-темы, последние Rules.exam.sheetTasks задач — таблицы (по одной на тему)
   A.buildExam = function (blockId, rng) {
     rng = rng || Math.random;
     var E = Rules.exam, topics = shuffled(A.examTopics(blockId), rng), out = [], used = {};
+    var sheets = shuffled(A.examSheetTopics(blockId), rng).slice(0, E.sheetTasks).map(function (t) {
+      var g = A.generate(t.id, rng);
+      if (g) return g;
+      var pool = (DATA.exercises || []).filter(function (e) { return e.topic === t.id && e.type === 'sheet'; });
+      return pool.length ? pool[Math.floor(rng() * pool.length)] : null;
+    }).filter(Boolean);
+    var limit = E.tasks - sheets.length;
     var fresh = function (g) { return used['gen-' + g.id]; };
     function next(t) {
       var g = A.generate(t.id, rng, fresh);
@@ -636,9 +663,68 @@
       return ex;
     }
     for (var round = 0; round < E.maxPerTopic; round++) {
-      topics.forEach(function (t) { if (out.length < E.tasks) { var x = next(t); if (x) out.push(x); } });
+      topics.forEach(function (t) { if (out.length < limit) { var x = next(t); if (x) out.push(x); } });
     }
-    return shuffled(out, rng);
+    sheets.sort(function (a, b) { return a.difficulty - b.difficulty; });
+    return shuffled(out, rng).concat(sheets);
+  };
+
+  // ---------- входная диагностика ----------
+  // Уроки диагностики: блоки Rules.placement.blocks, без Excel, в порядке данных
+  A.placementLessons = function () {
+    return (DATA.lessons || []).filter(function (l) {
+      var m = A.module(l.moduleId), t = A.topic(l.topic);
+      return m && Rules.placement.blocks.indexOf(m.blockId) >= 0 && !(t && t.tool === 'excel') && !A.isSheetLesson(l.id);
+    });
+  };
+
+  // По tasksPerLesson задач на урок: лёгкие/средние, новые варианты генератора (разные шаблоны), иначе обычные задачи урока.
+  // Кейсы и таблицы не берутся. Порядок — по урокам.
+  A.buildPlacement = function (rng) {
+    rng = rng || Math.random;
+    var P = Rules.placement, out = [];
+    var plain = function (e) { return ['choice', 'number', 'text'].indexOf(e.type) >= 0; };
+    A.placementLessons().forEach(function (l) {
+      var picked = [], usedTpl = {}, usedId = {};
+      var tpls = shuffled(((DATA.generators || {})[l.topic] || []).filter(function (g) { return g.d <= P.maxDifficulty; }), rng);
+      tpls.forEach(function (g) {
+        if (picked.length >= P.tasksPerLesson || usedTpl[g.id]) return;
+        var ex = A.makeFromTemplate(l.topic, g, rng);
+        if (!plain(ex)) return;
+        usedTpl[g.id] = true; usedId[ex.id] = true; ex.lessonId = l.id; picked.push(ex);
+      });
+      var pool = A.exercisesOfLesson(l.id).filter(plain);
+      var easy = shuffled(pool.filter(function (e) { return e.difficulty <= P.maxDifficulty; }), rng).concat(shuffled(pool.filter(function (e) { return e.difficulty > P.maxDifficulty; }), rng));
+      easy.forEach(function (e) { if (picked.length < P.tasksPerLesson && !usedId[e.id]) { usedId[e.id] = true; picked.push(e); } });
+      picked.sort(function (a, b) { return a.difficulty - b.difficulty; });
+      out = out.concat(picked);
+    });
+    return out;
+  };
+
+  // Уроки с выполненным порогом: все задачи урока в диагностике решены верно (knownCorrect)
+  A.placementKnown = function (results) {
+    var by = {};
+    results.forEach(function (r) { var x = by[r.lessonId] || (by[r.lessonId] = { n: 0, ok: 0 }); x.n++; if (r.correct) x.ok++; });
+    return A.placementLessons().filter(function (l) { var x = by[l.id]; return x && x.n >= Rules.placement.tasksPerLesson && x.ok >= Rules.placement.knownCorrect; }).map(function (l) { return l.id; });
+  };
+
+  // Отмечает выбранные уроки пройденными: только подряд с начала модуля и только в открытых блоках. Возвращает id отмеченных
+  A.applyPlacement = function (ids) {
+    var marked = [];
+    A.placementLessons().forEach(function (l) {
+      var m = A.module(l.moduleId);
+      if (ids.indexOf(l.id) < 0 || !A.blockUnlocked(m.blockId)) return;
+      if (Store.markLessonKnown(l.id)) marked.push(l.id);
+    });
+    Store.setPlacement(marked);
+    return marked;
+  };
+
+  // Показывать ли на главной приглашение: ни одного ответа, диагностики не было, не скрыто
+  A.placementOffer = function () {
+    var days = Store.days(), any = Object.keys(days).some(function (k) { return days[k] && days[k].answered > 0; });
+    return !any && !Store.placement() && !Store.settings().placementHidden;
   };
 
   // ---------- логика дня ----------

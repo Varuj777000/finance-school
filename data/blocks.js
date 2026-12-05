@@ -10,10 +10,12 @@ DATA.blocks = [
 
 DATA.modules = [
   { id: 'percent', blockId: 'base', title: 'Проценты', desc: 'От «что такое процент» до сложного процента.' },
+  { id: 'numbers', blockId: 'base', title: 'Числа и графики', desc: 'Пропорции и масштаб, среднее и медиана, чтение графиков и диаграмм.' },
   { id: 'money', blockId: 'money', title: 'Деньги', desc: 'Инфляция, вклады, кредиты, налоги и личный бюджет.' },
   { id: 'protect', blockId: 'money', title: 'Защита денег', desc: 'Мошенники и пирамиды, подушка безопасности, выход из долгов.' },
   { id: 'excel', blockId: 'money', title: 'Excel', desc: 'Таблицы и формулы для личных и рабочих финансов.' },
   { id: 'thinking', blockId: 'thinking', title: 'Финансовое мышление', desc: 'Отчёты, маржа, вероятность, риск, дисконтирование и ловушки решений.' },
+  { id: 'data', blockId: 'thinking', title: 'Данные и решения', desc: 'Выборка и ошибка выжившего, корреляция и причина, проверка цифр в рекламе.' },
   { id: 'invest', blockId: 'spec', title: 'Основы инвестиций', desc: 'Акции и облигации, фонды и комиссии, диверсификация, доходность.' },
   { id: 'business', blockId: 'spec', title: 'Бизнес в цифрах', desc: 'Показатели компании, юнит-экономика и кассовые разрывы.' },
   { id: 'life', blockId: 'spec', title: 'Валюта, страховка, длинные цели', desc: 'Курсы и валютный риск, страхование, накопления на десятилетия.' }
@@ -26,6 +28,9 @@ DATA.topics = [
   { id: 'pct-chain',    kind: 'money', title: 'Последовательные изменения',   blockId: 'base', lessonId: 'percent-4' },
   { id: 'pct-points',   kind: 'money', title: 'Проценты и процентные пункты', blockId: 'base', lessonId: 'percent-5' },
   { id: 'pct-interest', kind: 'money', title: 'Простой и сложный процент',    blockId: 'base', lessonId: 'percent-6' },
+  { id: 'numbers-ratio',   kind: 'money', title: 'Пропорции и масштаб',      blockId: 'base', lessonId: 'numbers-1' },
+  { id: 'numbers-average', kind: 'money', title: 'Среднее, медиана, мода',   blockId: 'base', lessonId: 'numbers-2' },
+  { id: 'numbers-charts',  kind: 'money', title: 'Графики и диаграммы',      blockId: 'base', lessonId: 'numbers-3' },
 
   { id: 'money-inflation', kind: 'money', title: 'Инфляция и реальная стоимость', blockId: 'money', lessonId: 'money-1' },
   { id: 'money-rule72',    kind: 'money', title: 'Сложный процент и правило 72',  blockId: 'money', lessonId: 'money-2' },
@@ -50,6 +55,10 @@ DATA.topics = [
   { id: 'think-risk',     kind: 'money', title: 'Риск и доходность',              blockId: 'thinking', lessonId: 'think-4' },
   { id: 'think-discount', kind: 'money', title: 'Дисконтирование, NPV и IRR',     blockId: 'thinking', lessonId: 'think-5' },
   { id: 'think-biases',   kind: 'money', title: 'Когнитивные ловушки',            blockId: 'thinking', lessonId: 'think-6' },
+
+  { id: 'data-sample', kind: 'money', title: 'Выборка и ошибка выжившего',   blockId: 'thinking', lessonId: 'data-1' },
+  { id: 'data-cause',  kind: 'money', title: 'Корреляция — не причина',      blockId: 'thinking', lessonId: 'data-2' },
+  { id: 'data-decide', kind: 'money', title: 'Решение по данным',            blockId: 'thinking', lessonId: 'data-3' },
 
   { id: 'invest-assets',    kind: 'money', title: 'Акции и облигации',      blockId: 'spec', lessonId: 'invest-1' },
   { id: 'invest-fees',      kind: 'money', title: 'Фонды и комиссии',       blockId: 'spec', lessonId: 'invest-2' },

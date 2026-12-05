@@ -266,6 +266,11 @@ App.init('budget', function (root) {
       el('p', { class: 'muted small', text: 'Нашёл вклад или кредит? Введи условия — посчитаю эффективную ставку, реальную доходность и переплату.' }),
       el('div', { class: 'cta left' }, [el('a', { class: 'btn btn-soft btn-sm', href: 'bank.html#deposit', text: 'Проверить вклад' }), el('a', { class: 'btn btn-soft btn-sm', href: 'bank.html#loan', text: 'Проверить кредит' })])
     ]));
+    root.appendChild(el('section', { class: 'card fade-in' }, [
+      el('h2', { text: 'Мой финансовый план' }),
+      el('p', { class: 'muted small', text: 'Итоговый проект: подушка, долги, цель и отчёт на одной странице — по данным этого бюджета.' }),
+      el('div', { class: 'cta left' }, [el('a', { class: 'btn btn-soft btn-sm', href: 'finplan.html', text: 'Составить финансовый план' })])
+    ]));
     refresh();
   }
   build();

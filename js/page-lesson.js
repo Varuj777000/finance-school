@@ -23,13 +23,40 @@ App.init('lesson', function (root) {
     return el('div', { class: 'crumbs' }, [el('a', { href: 'index.html', text: '← Маршрут' }), extra ? el('span', { text: extra }) : null]);
   }
 
+  // ---------- «Проверь себя» после раздела (ничего не записывается) ----------
+  var KEYS = ['А', 'Б', 'В'];
+  function selfCheck(c) {
+    var box = el('div', { class: 'selfcheck' });
+    var live = el('div', { class: 'selfcheck-res', role: 'status', 'aria-live': 'polite' });
+    var btns = c.o.map(function (text, i) {
+      var b = el('button', { class: 'opt', type: 'button', 'aria-pressed': 'false' }, [el('span', { class: 'opt-key', text: KEYS[i] }), el('span', { text: text })]);
+      b.onclick = function () {
+        var good = i === c.a;
+        btns.forEach(function (x) { x.classList.remove('correct', 'wrong'); x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        b.classList.add(good ? 'correct' : 'wrong');
+        live.className = 'selfcheck-res ' + (good ? 'ok' : 'bad');
+        live.textContent = (good ? 'Верно. ' : 'Пока не так. ') + c.why;
+      };
+      return b;
+    });
+    box.appendChild(el('h3', { text: '🤔 Проверь себя' }));
+    box.appendChild(el('p', { class: 'selfcheck-q', text: c.q }));
+    box.appendChild(el('div', { class: 'opts' }, btns));
+    box.appendChild(live);
+    return box;
+  }
+
   // ---------- теория ----------
   function showTheory() {
     stage.innerHTML = '';
     var st = Store.lesson(id);
-    stage.appendChild(crumbs(topic ? topic.title : ''));
+    var crumb = crumbs(topic ? topic.title : '');
+    crumb.appendChild(el('a', { class: 'crumb-glossary', href: 'glossary.html', text: '📖 Словарь →' }));
+    stage.appendChild(crumb);
     stage.appendChild(el('h1', { class: 'lesson-title', text: lesson.title }));
     stage.appendChild(el('p', { class: 'lead', text: lesson.lead }));
+    stage.appendChild(el('button', { type: 'button', class: 'btn btn-ghost btn-sm print-btn', text: '🖨 Распечатать конспект', onclick: function () { window.print(); } }));
     if (st.done) stage.appendChild(el('p', { class: 'chip chip-done', text: '✔ Пройден · лучший результат ' + st.best + '%' }));
 
     lesson.sections.forEach(function (s, i) {
@@ -38,9 +65,14 @@ App.init('lesson', function (root) {
         s.html ? el('div', { class: 'prose', html: s.html }) : null
       ]);
       if (s.calc) card.appendChild(window.Calculators ? Calculators.render(s.calc) : el('p', { class: 'error', text: 'Калькулятор не загружен.' }));
-      if (s.example) card.appendChild(el('div', { class: 'example' }, [el('b', { text: 'Пример из жизни. ' }), el('span', { html: s.example })]));
+      var exampleBox = null;
+      if (s.example) { exampleBox = el('div', { class: 'example' }, [el('b', { text: 'Пример из жизни. ' }), el('span', { html: s.example })]); card.appendChild(exampleBox); }
+      // термины словаря: первое вхождение каждого в разделе — кнопка с определением
+      if (window.Glossary) Glossary.mark([card.querySelector('.prose'), exampleBox]);
+      if (s.check) card.appendChild(selfCheck(s.check));
       stage.appendChild(card);
     });
+    if (window.Glossary) Glossary.attach(stage, id);
 
     var sheetLesson = Adaptive.isSheetLesson(id);
     stage.appendChild(el('div', { class: 'cta' }, [

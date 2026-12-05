@@ -156,6 +156,34 @@
     })();
   }
 
+  // Словарь: уникальные id, непустые term/def, существующий урок, формы (термин и синонимы) не повторяются между терминами
+  function checkGlossary(D, problems) {
+    var list = D.glossary || [], ids = {}, forms = {}, lessons = {};
+    (D.lessons || []).forEach(function (l) { lessons[l.id] = true; });
+    var norm = function (s) { return String(s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); };
+    var R = Rules.glossary;
+    if (list.length < R.minTerms || list.length > R.maxTerms) problems.push('Словарь: терминов ' + list.length + ', а должно быть от ' + R.minTerms + ' до ' + R.maxTerms + '.');
+    list.forEach(function (g, i) {
+      var name = 'Словарь, термин «' + (g && g.id || '#' + (i + 1)) + '»';
+      if (!g || !g.id) { problems.push('Словарь, термин #' + (i + 1) + ': нет id.'); return; }
+      if (ids[g.id]) problems.push(name + ': id повторяется.');
+      ids[g.id] = true;
+      if (!g.term || !String(g.term).trim()) problems.push(name + ': пустой term.');
+      if (!g.def || !String(g.def).trim()) problems.push(name + ': пустое определение.');
+      if (!lessons[g.lessonId]) problems.push(name + ': урок «' + g.lessonId + '» не существует.');
+      if (g.aliases !== undefined && !Array.isArray(g.aliases)) { problems.push(name + ': aliases должен быть массивом.'); return; }
+      var own = {};
+      [g.term].concat(g.aliases || []).forEach(function (f) {
+        var k = norm(f);
+        if (!k) { problems.push(name + ': пустой синоним.'); return; }
+        if (own[k]) return;
+        own[k] = true;
+        if (forms[k] && forms[k] !== g.id) problems.push(name + ': «' + f + '» уже есть у термина «' + forms[k] + '».');
+        else forms[k] = g.id;
+      });
+    });
+  }
+
   // Достижения: уникальные id, существующая группа и метрика, целый положительный порог
   function checkAchievements(D, problems) {
     var seen = {}, groups = {};
@@ -234,6 +262,16 @@
       (l.sections || []).forEach(function (s) {
         if (s.calc && !(Rules.calculators && Rules.calculators[s.calc])) problems.push('Урок «' + l.id + '»: калькулятор «' + s.calc + '» не описан в Rules.calculators.');
         if (!s.html && !s.calc) problems.push('Урок «' + l.id + '»: раздел «' + s.title + '» пуст.');
+        if (s.check !== undefined) {
+          var c = s.check, w = 'Урок «' + l.id + '», раздел «' + s.title + '»: «Проверь себя» — ';
+          if (!c || typeof c !== 'object') { problems.push(w + 'не объект.'); return; }
+          if (typeof c.q !== 'string' || !c.q.trim()) problems.push(w + 'пустой вопрос.');
+          var os = Array.isArray(c.o) ? c.o : [];
+          if (os.length !== 3 || os.some(function (x) { return typeof x !== 'string' || !x.trim(); })) problems.push(w + 'нужно ровно 3 непустых варианта.');
+          else if (os.some(function (x, i) { return os.indexOf(x) !== i; })) problems.push(w + 'варианты повторяются.');
+          if (typeof c.a !== 'number' || c.a % 1 !== 0 || c.a < 0 || c.a >= os.length) problems.push(w + 'a — не индекс варианта.');
+          if (typeof c.why !== 'string' || !c.why.trim()) problems.push(w + 'пустое пояснение.');
+        }
       });
       var own = (D.exercises || []).filter(function (e) { return e.lessonId === l.id; });
       var n = own.length;
@@ -246,6 +284,7 @@
     checkGenerators(D, problems);
     checkMap(D, problems);
     checkAchievements(D, problems);
+    checkGlossary(D, problems);
     checkBudgetRules(problems);
     checkBankRules(problems);
     return problems;
