@@ -258,6 +258,7 @@
     },
     logicSolved: function () { return A.logicProgress().solved; },
     goalWeeks: function () { return A.goalWeeksMet(); },
+    finplan: function () { return Store.finplan().reached >= Rules.finplan.steps ? 1 : 0; },
     exams: function () { return DATA.blocks.filter(function (b) { return Store.exam(b.id).passed; }).length; }
   };
 
