@@ -10,6 +10,7 @@ DATA.blocks = [
 
 DATA.modules = [
   { id: 'percent', blockId: 'base', title: 'Проценты', desc: 'От «что такое процент» до сложного процента.' },
+  { id: 'numbers', blockId: 'base', title: 'Числа и графики', desc: 'Пропорции и масштаб, среднее и медиана, чтение графиков и диаграмм.' },
   { id: 'money', blockId: 'money', title: 'Деньги', desc: 'Инфляция, вклады, кредиты, налоги и личный бюджет.' },
   { id: 'protect', blockId: 'money', title: 'Защита денег', desc: 'Мошенники и пирамиды, подушка безопасности, выход из долгов.' },
   { id: 'excel', blockId: 'money', title: 'Excel', desc: 'Таблицы и формулы для личных и рабочих финансов.' },
@@ -26,6 +27,9 @@ DATA.topics = [
   { id: 'pct-chain',    kind: 'money', title: 'Последовательные изменения',   blockId: 'base', lessonId: 'percent-4' },
   { id: 'pct-points',   kind: 'money', title: 'Проценты и процентные пункты', blockId: 'base', lessonId: 'percent-5' },
   { id: 'pct-interest', kind: 'money', title: 'Простой и сложный процент',    blockId: 'base', lessonId: 'percent-6' },
+  { id: 'numbers-ratio',   kind: 'money', title: 'Пропорции и масштаб',      blockId: 'base', lessonId: 'numbers-1' },
+  { id: 'numbers-average', kind: 'money', title: 'Среднее, медиана, мода',   blockId: 'base', lessonId: 'numbers-2' },
+  { id: 'numbers-charts',  kind: 'money', title: 'Графики и диаграммы',      blockId: 'base', lessonId: 'numbers-3' },
 
   { id: 'money-inflation', kind: 'money', title: 'Инфляция и реальная стоимость', blockId: 'money', lessonId: 'money-1' },
   { id: 'money-rule72',    kind: 'money', title: 'Сложный процент и правило 72',  blockId: 'money', lessonId: 'money-2' },
