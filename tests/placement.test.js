@@ -14,7 +14,7 @@ ok(lessons.length>0&&lessons.every(function(l){var m=Adaptive.module(l.moduleId)
 var bad=0;
 for(var r=0;r<100;r++){var t=Adaptive.buildPlacement(),by={},prevIdx=-1;
  t.forEach(function(e){by[e.lessonId]=(by[e.lessonId]||0)+1;var idx=lessons.map(function(l){return l.id}).indexOf(e.lessonId);if(idx<prevIdx||idx<0)bad++;prevIdx=idx;
-  if(['choice','number','text'].indexOf(e.type)<0)bad++;if(e.difficulty>P.maxDifficulty)bad++;if(JSON.stringify(e).indexOf('NaN')>=0)bad++});
+  if(['choice','number','text','spot'].indexOf(e.type)<0)bad++;if(e.difficulty>P.maxDifficulty)bad++;if(JSON.stringify(e).indexOf('NaN')>=0)bad++});
  if(lessons.some(function(l){return by[l.id]!==P.tasksPerLesson}))bad++;
  var ids={};t.forEach(function(e){if(ids[e.id])bad++;ids[e.id]=1})}
 ok(bad===0,'composition: '+P.tasksPerLesson+' per lesson, order, types, difficulty, no duplicates');

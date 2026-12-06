@@ -71,6 +71,23 @@
     return { rows: rows, npv: npv, irr: irr, payback: payback, discountedPayback: dpayback };
   };
 
+  // Инфляция: во сколько вырастет цена сегодняшних покупок и сколько «сегодняшних» денег стоит сумма через years лет
+  C.inflation = function (p) {
+    var i = p.inflation / 100, rows = [];
+    for (var y = 0; y <= p.years; y++) {
+      rows.push({ year: y, price: p.amount * Math.pow(1 + i, y), real: p.amount / Math.pow(1 + i, y) });
+    }
+    var last = rows[rows.length - 1];
+    return { rows: rows, price: last.price, real: last.real, lost: p.amount - last.real };
+  };
+
+  // Окупаемость: вложение, ежемесячная прибыль, срок жизни (мес.)
+  C.payback = function (p) {
+    var months = p.investment / p.profit, total = p.profit * p.months, rows = [];
+    for (var m = 0; m <= p.months; m++) rows.push({ month: m, cum: p.profit * m - p.investment });
+    return { rows: rows, months: months, total: total, net: total - p.investment, ratio: total / p.investment, ok: months <= p.months };
+  };
+
   // ---------- отрисовка ----------
   function money(v) { return Math.round(v).toLocaleString('ru-RU') + ' ₽'; }
 
@@ -145,7 +162,34 @@
       c.rows.map(function (r) { return [String(r.year), money(r.flow), r.factor.toFixed(4).replace('.', ','), money(r.pv), money(r.cum)]; })));
   };
 
+  VIEWS.inflation = function (cfg, out, read) {
+    var c = C.inflation(read());
+    out.summary.innerHTML = '';
+    out.summary.appendChild(App.el('p', {}, [
+      'Покупки на сегодняшнюю сумму будут стоить ', App.el('b', { text: money(c.price) }),
+      ' · сама сумма в сегодняшних ценах стоит ', App.el('b', { text: money(c.real) }), ' (теряется ', App.el('b', { text: money(c.lost) }), ').'
+    ]));
+    out.table.innerHTML = '';
+    out.table.appendChild(table(['Год', 'Цена тех же покупок', 'Покупательная способность суммы'],
+      c.rows.map(function (r) { return [String(r.year), money(r.price), money(r.real)]; })));
+  };
+
+  VIEWS.payback = function (cfg, out, read) {
+    var c = C.payback(read());
+    out.summary.innerHTML = '';
+    out.summary.appendChild(App.el('p', {}, [
+      'Окупаемость: ', App.el('b', { text: c.months.toFixed(1).replace('.', ',') + ' мес.' }),
+      ' · за срок жизни прибыль ', App.el('b', { text: money(c.total) }), ', чистый итог ', App.el('b', { text: money(c.net) }),
+      ' · отношение к вложению ', App.el('b', { text: c.ratio.toFixed(1).replace('.', ',') })
+    ]));
+    out.summary.appendChild(App.el('p', { class: 'muted small', text: c.ok ? 'Вложение окупается раньше, чем заканчивается срок жизни.' : 'Срок жизни короче окупаемости: вложение не вернётся.' }));
+    out.table.innerHTML = '';
+    out.table.appendChild(table(['Месяц', 'Накопленный итог'], c.rows.map(function (r) { return [String(r.month), money(r.cum)]; })));
+  };
+
   var FIELDS = {
+    inflation: [['amount', 'Сумма', money], ['inflation', 'Инфляция в год', function (v) { return String(v).replace('.', ',') + '%'; }], ['years', 'Срок', function (v) { return v + ' лет'; }]],
+    payback: [['investment', 'Вложение (например, CAC)', money], ['profit', 'Прибыль в месяц', money], ['months', 'Срок жизни', function (v) { return v + ' мес.'; }]],
     compound: [['amount', 'Сумма', money], ['rate', 'Ставка в год', function (v) { return String(v).replace('.', ',') + '%'; }], ['years', 'Срок', function (v) { return v + ' лет'; }]],
     effective: [['amount', 'Сумма', money], ['rate', 'Номинальная ставка', function (v) { return String(v).replace('.', ',') + '%'; }], ['years', 'Срок', function (v) { return v + ' лет'; }]],
     npv: [['investment', 'Вложение', money], ['flow', 'Поток в год', money], ['years', 'Срок', function (v) { return v + ' лет'; }], ['rate', 'Ставка', function (v) { return String(v).replace('.', ',') + '%'; }]],

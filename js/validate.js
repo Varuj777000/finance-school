@@ -81,6 +81,16 @@
           if (ex.mistake.option === ex.answer) p('частая ошибка совпадает с верным ответом.');
         }
       }
+    } else if (ex.type === 'spot') {
+      var w = ex.work;
+      if (!Array.isArray(w) || w.length < 3 || w.length > 6 || w.some(function (x) { return typeof x !== 'string' || !x.trim(); })) p('work: нужно 3–6 непустых строк решения.');
+      else {
+        if (typeof ex.answer !== 'number' || ex.answer % 1 !== 0 || ex.answer < 0 || ex.answer >= w.length) p('answer не указывает на строку work.');
+        if (ex.mistake && ex.mistake.option != null) {
+          if (typeof ex.mistake.option !== 'number' || ex.mistake.option % 1 !== 0 || ex.mistake.option < 0 || ex.mistake.option >= w.length) p('mistake.option вне строк work.');
+          else if (ex.mistake.option === ex.answer) p('частая ошибка совпадает с неверной строкой.');
+        } else p('для spot нужен mistake.option (строка, которую часто выбирают зря).');
+      }
     } else if (ex.type === 'number') {
       if (typeof ex.answer !== 'number' || !isFinite(ex.answer)) p('ответ должен быть числом.');
       if (typeof ex.tolerance !== 'number' || ex.tolerance < 0) p('tolerance должен быть числом ≥ 0.');

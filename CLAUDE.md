@@ -9,6 +9,7 @@
 - Дизайн: CSS-переменные в `:root`, светлая/тёмная тема через `prefers-color-scheme`, адаптив. Новые стили — в `css/style.css`, цвета только через переменные.
 - Все числа настройки (пороги, веса, минуты, проценты, диапазоны ползунков) — только в `js/rules.js` (`window.Rules`).
 - Стиль кода: ES5 внутри IIFE, глобальные `Rules, Store, Adaptive, Validate, App, Exercises, DATA`. Комментарии на русском, короткие. Текст из данных — через `textContent`; `innerHTML` только для `sections[].html/example` (наш контент).
+- **Схемы в уроках:** встроенный `<figure class="fig"><svg viewBox role="img" aria-label>…</svg><figcaption>` в `sections[].html`; цвета только классами `.fig-*` из `css/style.css` (никаких `fill=`/`stroke=`/`style=` с цветом), числа на схемах считать честно; проверяет `tests/figures.test.js`.
 - **Правила контента:** всё учебное, без привязки к стране (ставки, налоги, курсы, пенсии, страховки — условные примеры, так и сказано в тексте); без реальных компаний, фондов, брокеров, законов; никаких советов, что покупать/куда вкладывать, и прогнозов курса — объясняем расчёт и риск. В налогах оптимизация (законные вычеты) отделена от уклонения.
 
 ## Структура
@@ -30,6 +31,7 @@
 - Задача `{id,topic,lessonId,type,difficulty:1..3,question,steps:[...],mistake:{text,...}}`:
   - `choice`: `options`, `answer` (индекс), `mistake.option`; `number`: `answer`, `tolerance` (только на округление), `unit`, `mistake.value(+tolerance)`; `text`: `answers`, `contains`, `mistake.answers` (сравнение без регистра, пробелов, знаков, «ё»).
   - `case`: `title`, `intro`, `parts` (≥ `Rules.cases.minParts` шагов-задач со своими `steps`/`mistake`; `group.case({...})`). Кейс — обычное задание урока; в Store пишется **одна** запись по `ex.id` (верно, если доля верных шагов ≥ `Rules.cases.passPercent`); шаг даёт `Adaptive.casePart(ex,i)` (id вида `xxx#2`).
+  - `spot` («Найди ошибку в решении»): `work` (3–6 строк, ровно одна неверная), `answer` (индекс неверной строки), `mistake.option` (строка, которую часто выбирают зря, ≠ `answer`), `steps` (что не так и как верно); `group.spot({d,q,w,a,steps,m:[idx,текст]})`; строки — radiogroup, «сначала сам» не скрывает; подсказки без шагов разбора (`hintsFor`), в тетради `mine/right` = «Строка N: …».
   - `sheet` — см. Excel. Логика: те же типы, без `lessonId`, **ровно 2 различные подсказки** `hints`.
 - `steps` — разбор после ответа; `mistake.text` — «частая ошибка» (подсвечивается, если выбрана именно она). Числовые ответы считай **независимо от данных** (прямой формулой в тестах).
 
@@ -44,7 +46,7 @@
 - **Модуль:** запись в `DATA.modules`, файлы `lessons/<id>.js`, `exercises/<id>.js` (при необходимости `generators-<id>.js`), подключить во все html; блоки уже заведены.
 - **Тип упражнения:** ветка в `Exercises.check`, `answerText`, `render` и в `Validate.checkExercise`; опиши поля здесь.
 - **Шаблон варианта:** объект в `DATA.generators[topicId]` (см. «Генератор вариантов»).
-- **Калькулятор:** ключ в `Rules.calculators` (диапазоны только там), функция расчёта и записи `VIEWS`/`FIELDS` в `calculators.js`; в разделе урока `calc: '<имя>'`. Сейчас: `compound, effective, loan, npv`; `Calculators.*` — чистые функции + `render(name)`.
+- **Калькулятор:** ключ в `Rules.calculators` (диапазоны только там), функция расчёта и записи `VIEWS`/`FIELDS` в `calculators.js`; в разделе урока `calc: '<имя>'`. Сейчас: `compound, effective, loan, npv, inflation, payback`; `Calculators.*` — чистые функции + `render(name)`.
 - **Достижение:** запись в `data/achievements.js`; новая метрика — функция в `Adaptive.METRICS`.
 - **Задание-таблица / функция Excel:** см. Excel.
 

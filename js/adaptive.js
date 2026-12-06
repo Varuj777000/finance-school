@@ -656,7 +656,7 @@
     function next(t) {
       var g = A.generate(t.id, rng, fresh);
       if (g) { used[g.id] = true; return g; }
-      var pool = (DATA.exercises || []).filter(function (e) { return e.topic === t.id && !used[e.id] && ['choice', 'number', 'text'].indexOf(e.type) >= 0; });
+      var pool = (DATA.exercises || []).filter(function (e) { return e.topic === t.id && !used[e.id] && ['choice', 'number', 'text', 'spot'].indexOf(e.type) >= 0; });
       if (!pool.length) return null;
       var ex = pool[Math.floor(rng() * pool.length)];
       used[ex.id] = true;
@@ -683,7 +683,7 @@
   A.buildPlacement = function (rng) {
     rng = rng || Math.random;
     var P = Rules.placement, out = [];
-    var plain = function (e) { return ['choice', 'number', 'text'].indexOf(e.type) >= 0; };
+    var plain = function (e) { return ['choice', 'number', 'text', 'spot'].indexOf(e.type) >= 0; };
     A.placementLessons().forEach(function (l) {
       var picked = [], usedTpl = {}, usedId = {};
       var tpls = shuffled(((DATA.generators || {})[l.topic] || []).filter(function (g) { return g.d <= P.maxDifficulty; }), rng);
