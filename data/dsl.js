@@ -28,6 +28,15 @@ DATA.mk = {
         if (o.m) ex.mistake = { option: o.m[0], text: o.m[1] };
         return ex;
       },
+      // Найди ошибку в решении. o: {d, q, w:[3–6 строк решения], a:индекс неверной строки, steps, m:[индекс_частого_ложного_выбора, текст]}
+      spot: function (o) {
+        var ex = base('spot', o);
+        ex.work = o.w;
+        ex.answer = o.a;
+        ex.steps = o.steps;
+        if (o.m) ex.mistake = { option: o.m[0], text: o.m[1] };
+        return ex;
+      },
       // o: {d, q, a:число, tol, unit, steps, m:[ошибочное_число, текст, допуск?]}
       num: function (o) {
         var ex = base('number', o);

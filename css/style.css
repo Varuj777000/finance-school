@@ -353,6 +353,10 @@ a.lesson-item:hover { border-color: var(--primary); transform: translateX(6px); 
 .opt.correct .opt-key { background: var(--accent-strong); color: var(--on-strong); }
 .opt.wrong { border-color: var(--danger); background: var(--danger-soft); box-shadow: 0 3px 0 var(--danger); animation: shake .45s var(--ease); }
 .opt.wrong .opt-key { background: var(--danger-strong); color: var(--on-strong); }
+/* «Найди ошибку»: строки чужого решения */
+.spot-work .opt-text { text-align: left; }
+.opt.flaw { border-color: var(--danger); border-style: dashed; background: var(--danger-soft); }
+.opt.flaw .opt-key { background: var(--danger-strong); color: var(--on-strong); }
 .input-row { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
 .input {
   flex: 1; max-width: 320px; font: inherit; font-size: 1.2rem; padding: 12px 14px; border-radius: 14px;
