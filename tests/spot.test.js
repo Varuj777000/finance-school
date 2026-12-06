@@ -17,6 +17,9 @@ ok(Validate.run().length===0,'Validate без ошибок');
 // в уроках 8–10 задач
 var cnt={};DATA.exercises.forEach(function(e){if(e.lessonId&&Adaptive.lesson(e.lessonId).moduleId!=='excel')cnt[e.lessonId]=(cnt[e.lessonId]||0)+1});
 ok(Object.keys(cnt).every(function(k){return cnt[k]>=Rules.lessonExercises.min&&cnt[k]<=Rules.lessonExercises.max}),'8–10 задач в каждом уроке');
+// позиция ошибки не угадывается: ни один индекс answer не встречается чаще 40%
+var pos={};spots.forEach(function(e){pos[e.answer]=(pos[e.answer]||0)+1});
+ok(Object.keys(pos).every(function(k){return pos[k]/spots.length<=0.4})&&pos[0]>=2&&Object.keys(pos).length>=4,'позиции ошибки распределены: '+JSON.stringify(pos));
 // проверка ответа
 var s=spots[0], wrong=(s.answer+1)%s.work.length;
 ok(Exercises.check(s,s.answer).correct===true,'верная строка принята');
