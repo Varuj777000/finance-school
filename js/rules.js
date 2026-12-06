@@ -237,6 +237,16 @@ window.Rules = {
       flow:       { min: 50000, max: 2000000, step: 25000, value: 400000 },
       years:      { min: 1, max: 15, step: 1, value: 4 },
       rate:       { min: 1, max: 30, step: 0.5, value: 10 }
+    },
+    inflation: {
+      amount:    { min: 10000, max: 1000000, step: 10000, value: 100000 },
+      inflation: { min: 1, max: 30, step: 0.5, value: 5 },
+      years:     { min: 1, max: 40, step: 1, value: 10 }
+    },
+    payback: {
+      investment: { min: 500, max: 50000, step: 500, value: 1200 },
+      profit:     { min: 50, max: 5000, step: 50, value: 300 },
+      months:     { min: 1, max: 60, step: 1, value: 12 }
     }
   },
 

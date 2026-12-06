@@ -44,7 +44,7 @@
 - **Модуль:** запись в `DATA.modules`, файлы `lessons/<id>.js`, `exercises/<id>.js` (при необходимости `generators-<id>.js`), подключить во все html; блоки уже заведены.
 - **Тип упражнения:** ветка в `Exercises.check`, `answerText`, `render` и в `Validate.checkExercise`; опиши поля здесь.
 - **Шаблон варианта:** объект в `DATA.generators[topicId]` (см. «Генератор вариантов»).
-- **Калькулятор:** ключ в `Rules.calculators` (диапазоны только там), функция расчёта и записи `VIEWS`/`FIELDS` в `calculators.js`; в разделе урока `calc: '<имя>'`. Сейчас: `compound, effective, loan, npv`; `Calculators.*` — чистые функции + `render(name)`.
+- **Калькулятор:** ключ в `Rules.calculators` (диапазоны только там), функция расчёта и записи `VIEWS`/`FIELDS` в `calculators.js`; в разделе урока `calc: '<имя>'`. Сейчас: `compound, effective, loan, npv, inflation, payback`; `Calculators.*` — чистые функции + `render(name)`.
 - **Достижение:** запись в `data/achievements.js`; новая метрика — функция в `Adaptive.METRICS`.
 - **Задание-таблица / функция Excel:** см. Excel.
 
