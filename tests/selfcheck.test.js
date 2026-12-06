@@ -7,6 +7,12 @@ ctx.window = ctx; vm.createContext(ctx);
 const html = fs.readFileSync(path.join(root, 'practice.html'), 'utf8');
 const srcs = [...html.matchAll(/src="([^"?]+)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(s => s.startsWith('data/') || /rules|sheet-engine|storage|adaptive|validate|js\/exercises/.test(s));
 for (const s of srcs) vm.runInContext(fs.readFileSync(path.join(root, s), 'utf8'), ctx, { filename: s });
+// в блочных комментариях файлов уроков нет кода (защита от правки внутрь комментария)
+for (const s of srcs.filter(s => s.startsWith('data/lessons/'))) {
+  const txt = fs.readFileSync(path.join(root, s), 'utf8');
+  const bad = (txt.match(/\/\*[\s\S]*?\*\//g) || []).filter(c => /title:|check:/.test(c));
+  console.log((bad.length ? 'FAIL' : 'OK  ') + ' ' + s + ': в комментариях нет разделов');
+}
 vm.runInContext(`
 function ok(c,m){console.log((c?'OK  ':'FAIL')+' '+m)}
 var pr = Validate.run(); ok(pr.length === 0, 'валидатор пуст' + (pr.length ? ': ' + pr.slice(0, 3).join(' | ') : ''));
@@ -21,6 +27,8 @@ DATA.lessons.forEach(function (l) {
   });
 });
 ok(miss.length === 0, 'check есть в каждом разделе (' + total + ' вопросов; нет: ' + miss.join('; ') + ')');
+var thin = DATA.lessons.filter(function (l) { return (l.moduleId === 'percent' || l.moduleId === 'excel') && l.sections.length < 4; });
+ok(thin.length === 0, 'в уроках percent и excel не меньше 4 разделов' + (thin.length ? ': ' + thin.map(function (l) { return l.id; }).join(', ') : ''));
 ok(leak.length === 0, 'вопрос не содержит верный вариант целиком' + (leak.length ? ': ' + leak.join('; ') : ''));
 var pos = [0, 0, 0]; DATA.lessons.forEach(function (l) { l.sections.forEach(function (s) { if (s.check) pos[s.check.a]++; }); });
 var bw = []; DATA.lessons.forEach(function (l) { l.sections.forEach(function (s) { if (s.check && (/перечитай раздел/i.test(s.check.why) || /^Верно:/.test(s.check.why))) bw.push(l.id + ': ' + s.title); }); });
