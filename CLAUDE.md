@@ -31,6 +31,7 @@
 - Задача `{id,topic,lessonId,type,difficulty:1..3,question,steps:[...],mistake:{text,...}}`:
   - `choice`: `options`, `answer` (индекс), `mistake.option`; `number`: `answer`, `tolerance` (только на округление), `unit`, `mistake.value(+tolerance)`; `text`: `answers`, `contains`, `mistake.answers` (сравнение без регистра, пробелов, знаков, «ё»).
   - `case`: `title`, `intro`, `parts` (≥ `Rules.cases.minParts` шагов-задач со своими `steps`/`mistake`; `group.case({...})`). Кейс — обычное задание урока; в Store пишется **одна** запись по `ex.id` (верно, если доля верных шагов ≥ `Rules.cases.passPercent`); шаг даёт `Adaptive.casePart(ex,i)` (id вида `xxx#2`).
+  - `spot` («Найди ошибку в решении»): `work` (3–6 строк, ровно одна неверная), `answer` (индекс неверной строки), `mistake.option` (строка, которую часто выбирают зря, ≠ `answer`), `steps` (что не так и как верно); `group.spot({d,q,w,a,steps,m:[idx,текст]})`; строки — radiogroup, «сначала сам» не скрывает; подсказки без шагов разбора (`hintsFor`), в тетради `mine/right` = «Строка N: …».
   - `sheet` — см. Excel. Логика: те же типы, без `lessonId`, **ровно 2 различные подсказки** `hints`.
 - `steps` — разбор после ответа; `mistake.text` — «частая ошибка» (подсвечивается, если выбрана именно она). Числовые ответы считай **независимо от данных** (прямой формулой в тестах).
 

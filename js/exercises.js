@@ -1,4 +1,4 @@
-/* Движок упражнений: choice / number / text. Проверка + отрисовка + разбор после ответа. */
+/* Движок упражнений: choice / number / text / spot (найди ошибку в решении). Проверка + отрисовка + разбор после ответа. */
 (function () {
   var Ex = {}, uid = 0;
 
@@ -21,7 +21,7 @@
   // Возвращает {invalid} или {correct, matchedMistake}.
   Ex.check = function (ex, raw) {
     var m = ex.mistake || {};
-    if (ex.type === 'choice') {
+    if (ex.type === 'choice' || ex.type === 'spot') {
       if (typeof raw !== 'number') return { invalid: true };
       return { correct: raw === ex.answer, matchedMistake: m.option != null && raw === m.option && raw !== ex.answer };
     }
@@ -42,8 +42,15 @@
 
   Ex.answerText = function (ex) {
     if (ex.type === 'choice') return ex.options[ex.answer];
+    if (ex.type === 'spot') return Ex.pickText(ex, ex.answer);
     if (ex.type === 'number') return String(ex.answer).replace('.', ',') + (ex.unit ? ' ' + ex.unit : '');
     return ex.answers[0];
+  };
+
+  // Текст выбранного варианта (для spot — «Строка N: ...»); для тетради и ответа
+  Ex.pickText = function (ex, i) {
+    if (ex.type === 'spot') return typeof i === 'number' && ex.work[i] != null ? 'Строка ' + (i + 1) + ': ' + ex.work[i] : String(i);
+    return typeof i === 'number' ? ex.options[i] : i;
   };
 
   // Называется ли в тексте итоговое число числовой задачи (в любом формате: 1 080 / 1080 / 12,5). Малые целые (< 10)
@@ -66,6 +73,11 @@
     if (ex.hints && ex.hints.length) return ex.hints.map(function (t) { return { t: t }; });
     if (!Rules.hints.auto || !ex.steps || !ex.steps.length) return [];
     var topic = Adaptive.topic(ex.topic), out = [];
+    // spot: разбор называет ошибочную строку, поэтому шаги не выдаём — только общий приём проверки
+    if (ex.type === 'spot') {
+      return [{ t: 'Проверяй строки по очереди: откуда взято каждое число и верно ли применено правило? Ошибка не в условии, а в одном из шагов.',
+        lessonId: ex.lessonId && Adaptive.lesson(ex.lessonId) ? ex.lessonId : null }];
+    }
     out.push({ t: 'Это задача на тему «' + (topic ? topic.title : ex.topic) + '». Что в условии дано и что нужно найти? Какой приём из урока здесь работает?',
       lessonId: ex.lessonId && Adaptive.lesson(ex.lessonId) ? ex.lessonId : null });
     // шаги по одному, но не дальше первого, где уже называется итоговое число
@@ -170,11 +182,12 @@
       card.appendChild(hintBtn);
     }
 
-    if (ex.type === 'choice') {
-      var list = el('div', { class: 'opts', role: 'radiogroup', 'aria-labelledby': qId });
-      ex.options.forEach(function (text, i) {
+    if (ex.type === 'choice' || ex.type === 'spot') {
+      var isSpot = ex.type === 'spot';
+      var list = el('div', { class: 'opts' + (isSpot ? ' spot-work' : ''), role: 'radiogroup', 'aria-labelledby': qId });
+      (isSpot ? ex.work : ex.options).forEach(function (text, i) {
         var b = el('button', { type: 'button', class: 'opt', role: 'radio', 'aria-checked': 'false', tabindex: i === 0 ? '0' : '-1' }, [
-          el('span', { class: 'opt-key', text: String.fromCharCode(1040 + i) }),
+          el('span', { class: 'opt-key', text: isSpot ? String(i + 1) : String.fromCharCode(1040 + i) }),
           el('span', { class: 'opt-text', text: text })
         ]);
         function choose() {
@@ -201,7 +214,7 @@
         list.appendChild(b);
       });
       // «Сначала сам»: варианты скрыты, пока ученик не решит и не нажмёт «Показать варианты»
-      if (opts.solveFirst !== false && Store.settings().solveFirst) {
+      if (!isSpot && opts.solveFirst !== false && Store.settings().solveFirst) {
         list.classList.add('is-hidden');
         checkBtn.disabled = true;
         gateInput = el('input', { type: 'text', class: 'input', autocomplete: 'off', maxlength: Rules.solveFirst.maxAnswerLength,
@@ -246,10 +259,11 @@
 
     function submit() {
       if (answered) return;
-      var raw = ex.type === 'choice' ? selected : input.value;
+      var isPick = ex.type === 'choice' || ex.type === 'spot';
+      var raw = isPick ? selected : input.value;
       var res = Ex.check(ex, raw);
       if (res.invalid) {
-        error.textContent = ex.type === 'choice' ? 'Выбери вариант ответа.' : (ex.type === 'number' ? 'Введи число, например 25 или 12,5.' : 'Введи ответ.');
+        error.textContent = ex.type === 'spot' ? 'Выбери строку с ошибкой.' : ex.type === 'choice' ? 'Выбери вариант ответа.' : (ex.type === 'number' ? 'Введи число, например 25 или 12,5.' : 'Введи ответ.');
         return;
       }
       res.dontKnow = false;
@@ -268,7 +282,8 @@
       if (input) input.disabled = true;
       optBtns.forEach(function (b, i) {
         b.disabled = true;
-        if (i === ex.answer) b.classList.add('correct');
+        // spot: при промахе неверная строка помечается как «ошибка», а не зелёным
+        if (i === ex.answer) b.classList.add(isSpot && !res.correct ? 'flaw' : 'correct');
         else if (i === selected && !res.correct) b.classList.add('wrong');
       });
       if (input) input.classList.add(res.correct ? 'ok' : 'bad');
@@ -297,7 +312,7 @@
       }
       if (opts.record !== false) {
         Store.recordAnswer({ exId: ex.id, topicId: ex.topic, correct: res.correct, dontKnow: res.dontKnow, skipNotebook: !!opts.skipNotebook, hints: hintsUsed,
-          q: ex.question, mine: ex.type === 'choice' ? ex.options[res.userAnswer] : res.userAnswer, right: Ex.answerText(ex) });
+          q: ex.question, mine: (ex.type === 'choice' || ex.type === 'spot') ? Ex.pickText(ex, res.userAnswer) : res.userAnswer, right: Ex.answerText(ex) });
       }
       if (opts.onResult) opts.onResult(res);
       if (opts.onNext) {
