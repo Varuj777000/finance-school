@@ -830,3 +830,47 @@ button.term:focus-visible { outline: 3px solid var(--primary); outline-offset: 2
   body.page-lesson .opt { border: 1px solid #000 !important; }
   body.page-lesson button.term { border: 0 !important; text-decoration: underline; }
 }
+
+/* Схемы в уроках: встроенные SVG и таблицы; цвета только через переменные (светлая/тёмная тема) */
+.fig { margin: 14px 0; padding: 12px; background: var(--surface-2); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.fig svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.fig figcaption { margin-top: 8px; font-size: .88rem; color: var(--muted); text-align: center; }
+.fig-txt { fill: var(--text); font-size: 12px; font-family: inherit; }
+.fig-b { font-weight: 800; }
+.fig-m { fill: var(--muted); }
+.fig-on { fill: var(--on-strong); font-weight: 800; }
+.fig-axis { stroke: var(--muted); stroke-width: 1.5; }
+.fig-bar { fill: var(--primary-strong); }
+.fig-bar-a { fill: var(--accent-strong); }
+.fig-bar-b { fill: var(--sun); }
+.fig-bar-bad { fill: var(--danger-strong); }
+.fig-slice { stroke: var(--surface); stroke-width: 2; }
+.fig-s1 { fill: var(--primary-strong); }
+.fig-s2 { fill: var(--accent-strong); }
+.fig-s3 { fill: var(--hot); }
+.fig-s4 { fill: var(--pink); }
+.fig-ring { fill: none; stroke: var(--text); stroke-width: 2; }
+.fig-dot { fill: var(--primary-strong); }
+.fig-line { stroke: var(--hot); stroke-width: 2.5; }
+.fig-line-dash { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.fig-box { fill: var(--surface); stroke: var(--border); stroke-width: 2; }
+.fig-box-hot { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 2; }
+.fig-arrow { stroke: var(--text); stroke-width: 2; }
+.fig-arrow-dash { stroke: var(--danger-strong); stroke-width: 2; stroke-dasharray: 6 5; }
+.fig-arrowhead { fill: var(--text); }
+.fig-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .92rem; }
+.fig-table caption { text-align: left; color: var(--muted); font-size: .88rem; padding-bottom: 6px; }
+.fig-table th, .fig-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: right; }
+.fig-table th { background: var(--surface-2); }
+.fig-table th:first-child, .fig-table td:first-child { text-align: center; }
+@media print {
+  .fig, .fig * { background: #fff !important; }
+  .fig-bar, .fig-bar-a, .fig-bar-b, .fig-s1, .fig-s2, .fig-dot, .fig-arrowhead, .fig-s4 { fill: #555 !important; }
+  .fig-bar-bad, .fig-s3 { fill: #999 !important; }
+  .fig-txt, .fig-m { fill: #000 !important; }
+  .fig-on { fill: #fff !important; }
+  .fig-axis, .fig-line, .fig-line-dash, .fig-arrow, .fig-arrow-dash, .fig-ring, .fig-box, .fig-box-hot { stroke: #000 !important; }
+  .fig-box, .fig-box-hot { fill: #fff !important; }
+  .fig { border: 1px solid #000 !important; break-inside: avoid; }
+  .fig-table th, .fig-table td { border-color: #000 !important; }
+}
